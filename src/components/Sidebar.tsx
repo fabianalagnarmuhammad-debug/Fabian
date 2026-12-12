@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -16,6 +16,7 @@ import {
   MapPin,
   Menu,
   Moon,
+  PanelLeftClose,
   Phone,
   Sun,
   X,
@@ -39,6 +40,8 @@ interface SidebarProps {
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenCv: () => void;
+  desktopOpen: boolean;
+  onToggleDesktopSidebar: () => void;
 }
 
 export function Sidebar({
@@ -48,6 +51,8 @@ export function Sidebar({
   isDark,
   onToggleTheme,
   onOpenCv,
+  desktopOpen,
+  onToggleDesktopSidebar,
 }: SidebarProps) {
   const { lang, data, t } = useLanguage();
   const toast = useToast();
@@ -56,6 +61,15 @@ export function Sidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [mobileOpen]);
 
   const themeToggleTooltip = isDark
     ? lang === 'en'
@@ -143,12 +157,28 @@ export function Sidebar({
     <div className="flex flex-col h-full ios-glass-sidebar transition-colors duration-200">
       {/* Top Executive Profile Header */}
       <div className="px-4 pt-5 pb-4 border-b border-white/50 dark:border-white/10">
-        {/* Location Micro-Bar */}
-        <div className="flex items-center text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-          <span className="inline-flex items-center gap-1">
+        {/* Location Micro-Bar + Desktop Collapse Toggle */}
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-3">
+          <span className="inline-flex items-center gap-1 min-w-0 truncate">
             <MapPin className="w-3 h-3 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-            <span>{profile.shortLocation}</span>
+            <span className="truncate">{profile.shortLocation}</span>
           </span>
+          {layoutPrefix === 'desktop-nav' && (
+            <Tooltip
+              content={lang === 'en' ? 'Hide sidebar' : 'Tutup sidebar'}
+              shortcut="Ctrl+B"
+              side="right"
+            >
+              <button
+                type="button"
+                onClick={onToggleDesktopSidebar}
+                aria-label={t.nav.closeSidebar}
+                className="w-7 h-7 rounded-[9px] neu-btn flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 shrink-0 cursor-pointer active:scale-[0.96]"
+              >
+                <PanelLeftClose className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </Tooltip>
+          )}
         </div>
 
         {/* Interactive Portrait + Name */}
@@ -501,9 +531,14 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Desktop Permanent Left Sidebar */}
-      <aside className="hidden lg:block w-[292px] shrink-0 sticky top-0 h-screen">
-        {renderSidebarBody('desktop-nav')}
+      {/* Desktop Collapsible Left Sidebar */}
+      <aside
+        aria-hidden={!desktopOpen}
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          desktopOpen ? 'w-[292px] opacity-100' : 'w-0 opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="w-[292px] h-full">{renderSidebarBody('desktop-nav')}</div>
       </aside>
 
       {/* Mobile Slide-Over Sidebar Drawer */}

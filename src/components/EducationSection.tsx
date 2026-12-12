@@ -622,7 +622,7 @@ export function EducationSection({
                         scope="col"
                         className="hidden sm:table-cell w-[1%] whitespace-nowrap text-right !py-3.5 !px-5 text-[10.5px]"
                       >
-                        {lang === 'en' ? 'Documentation & Work' : 'Dokumentasi & Karya'}
+                        {lang === 'en' ? 'Attachments' : 'Lampiran'}
                       </th>
                     </tr>
                   </thead>
@@ -664,25 +664,9 @@ export function EducationSection({
                           ? lang === 'en'
                             ? 'Open PDFs'
                             : 'Buka PDF'
-                          : /instrumentasi|instrumentation|ekologi|ecology|fisika|physics/i.test(
-                                course.name
-                              )
-                            ? lang === 'en'
-                              ? 'View Lab Docs'
-                              : 'Lihat Praktikum'
-                            : /bahasa inggris|english|ekonomi lingkungan|environmental economics/i.test(
-                                  course.name
-                                )
-                              ? lang === 'en'
-                                ? 'View Docs'
-                                : 'Lihat Dokumentasi'
-                              : !hasPdfDocs
-                                ? lang === 'en'
-                                  ? 'View Slides'
-                                  : 'Lihat Slide'
-                                : lang === 'en'
-                                  ? 'View Archive'
-                                  : 'Lihat Arsip';
+                          : lang === 'en'
+                            ? 'View Docs'
+                            : 'Lihat Dokumentasi';
 
                       const rowNum = String(idx + 1).padStart(2, '0');
 
@@ -732,7 +716,7 @@ export function EducationSection({
                                   : 'px-3.5 py-1.5 text-[11.5px]'
                               }`}
                             >
-                              <span>{lang === 'en' ? 'Open Project' : 'Lihat Proyek'}</span>
+                              <span>{lang === 'en' ? 'View Project' : 'Lihat Proyek'}</span>
                               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             </button>
                           )}
@@ -749,7 +733,7 @@ export function EducationSection({
                                   : 'px-3.5 py-1.5 text-[11.5px]'
                               }`}
                             >
-                              <span>{lang === 'en' ? 'Internship' : 'Lihat Magang'}</span>
+                              <span>{lang === 'en' ? 'View Internship' : 'Lihat Magang'}</span>
                               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             </button>
                           )}

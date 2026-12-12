@@ -58,6 +58,28 @@ function PortfolioShell() {
   }>({ isOpen: false, category: 'all', photoSrc: null });
   const transitionTimerRef = useRef<number | null>(null);
 
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('fabian-portfolio-sidebar');
+      if (saved === 'closed') return false;
+    } catch {
+      // ignore storage errors
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('fabian-portfolio-sidebar', desktopSidebarOpen ? 'open' : 'closed');
+    } catch {
+      // ignore storage errors
+    }
+  }, [desktopSidebarOpen]);
+
+  const handleToggleDesktopSidebar = useCallback(() => {
+    setDesktopSidebarOpen((prev) => !prev);
+  }, []);
+
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark');
@@ -195,9 +217,14 @@ function PortfolioShell() {
     []
   );
 
-  // Global keyboard tab shortcuts (1–5) when not typing in an input
+  // Global keyboard shortcuts (1–6 tabs + Ctrl/Cmd+B sidebar toggle)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setDesktopSidebarOpen((prev) => !prev);
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey || cvModalOpen || galleryState.isOpen || editorOpen || gateOpen) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -425,6 +452,8 @@ function PortfolioShell() {
           isDark={isDark}
           onToggleTheme={handleToggleTheme}
           onOpenCv={handleOpenCv}
+          desktopOpen={desktopSidebarOpen}
+          onToggleDesktopSidebar={handleToggleDesktopSidebar}
         />
 
         <div className="flex-1 min-w-0 flex flex-col">
@@ -432,6 +461,8 @@ function PortfolioShell() {
             activeTab={visibleNavTab}
             isTransitioning={isTransitioning}
             quickJump={headerQuickJump}
+            desktopSidebarOpen={desktopSidebarOpen}
+            onToggleDesktopSidebar={handleToggleDesktopSidebar}
             onSelectExperience={handleJumpToExperience}
             onSelectProject={handleJumpToProject}
             onSelectOrganization={handleJumpToOrganization}

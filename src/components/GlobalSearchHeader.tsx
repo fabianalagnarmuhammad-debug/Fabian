@@ -8,6 +8,8 @@ import {
   FolderKanban,
   Globe,
   Layers,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Sparkles,
   Users,
@@ -49,6 +51,8 @@ interface GlobalSearchHeaderProps {
   activeTab: PortalTab;
   isTransitioning: boolean;
   quickJump?: HeaderQuickJumpConfig | null;
+  desktopSidebarOpen?: boolean;
+  onToggleDesktopSidebar?: () => void;
   onSelectExperience: (expId: string) => void;
   onSelectProject: (projId: string) => void;
   onSelectOrganization: () => void;
@@ -61,6 +65,8 @@ export function GlobalSearchHeader({
   activeTab,
   isTransitioning,
   quickJump,
+  desktopSidebarOpen = true,
+  onToggleDesktopSidebar,
   onSelectExperience,
   onSelectProject,
   onSelectOrganization,
@@ -331,8 +337,37 @@ export function GlobalSearchHeader({
   return (
     <header className="sticky top-12 lg:top-0 z-30 ios-glass-header transition-colors">
       <div className="w-full max-w-[1140px] mx-auto px-3 sm:px-6 lg:px-8 h-[48px] sm:h-[54px] flex items-center justify-between gap-2.5 sm:gap-3">
-        {/* Left: Clean Section Breadcrumb + Subtle Scroll Progress Readout + Sticky Quick-Jump */}
+        {/* Left: Desktop Sidebar Toggle + Section Breadcrumb + Subtle Scroll Progress + Quick-Jump */}
         <div className="hidden md:flex items-center gap-2 min-w-0 text-xs">
+          {onToggleDesktopSidebar && (
+            <Tooltip
+              content={
+                desktopSidebarOpen
+                  ? lang === 'en'
+                    ? 'Hide sidebar'
+                    : 'Tutup sidebar'
+                  : lang === 'en'
+                    ? 'Show sidebar'
+                    : 'Buka sidebar'
+              }
+              shortcut="Ctrl+B"
+              side="bottom"
+            >
+              <button
+                type="button"
+                onClick={onToggleDesktopSidebar}
+                aria-expanded={desktopSidebarOpen}
+                aria-label={desktopSidebarOpen ? t.nav.closeSidebar : t.nav.openSidebar}
+                className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-[10px] neu-btn text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-400 shrink-0 mr-1 cursor-pointer active:scale-[0.97]"
+              >
+                {desktopSidebarOpen ? (
+                  <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            </Tooltip>
+          )}
           <span className="font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
             {t.header.portal}
           </span>

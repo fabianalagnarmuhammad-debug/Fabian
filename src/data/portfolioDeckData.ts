@@ -382,7 +382,7 @@ function buildDynamicPortfolioDeck(
     kind: 'overview',
     id: 'slide-overview',
     navTitle: isEn ? 'Profile & Core Pillars' : 'Profil & Pilar Keahlian',
-    eyebrow: nextChapter(isEn ? 'EXECUTIVE PROFILE' : 'IKHTISAR PROFIL'),
+    eyebrow: nextChapter(isEn ? 'EXECUTIVE PROFILE' : 'RINGKASAN PROFIL'),
     title: isEn
       ? `Professional Overview & ${pillarsToShow.length} Applied Competency Pillars`
       : `Profil Profesional & ${pillarsToShow.length} Pilar Kompetensi Terapan`,

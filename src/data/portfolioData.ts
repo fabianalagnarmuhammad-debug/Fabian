@@ -580,6 +580,77 @@ export const EXPERIENCES: ExperienceItem[] = [
 
 export const PROJECTS: ProjectItem[] = [
   {
+    id: 'proj-portal-hse-mhkn',
+    title: 'Portal Web Health Safety Environment (HSE) — Mayapada Hospital Kuningan',
+    shortTitle: 'Portal Web HSE Mayapada Hospital',
+    courseOrContext: 'Magang HSE · Mayapada Hospital Kuningan',
+    role: 'HSE Intern & Pengembang Portal',
+    domain: 'audit-sanitation',
+    domainLabel: 'Sistem HSE & K3',
+    location: 'Kuningan, Jakarta Selatan',
+    year: '2026',
+    fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
+    featured: true,
+    summary:
+      'Pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
+    details: [
+      'Merancang dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.',
+      'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) lengkap dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, serta export statistik P2K3.',
+      'Menyediakan modul Proteksi Kebakaran berupa Kartu Pemeriksaan APAR digital bulanan berbasis kode unit/barcode dengan dukungan tampilan mode terang dan gelap.',
+    ],
+    impact:
+      'Digitalisasi pencatatan, pemantauan kepatuhan HSE (K3 & Lingkungan), pelaporan insiden P2K3, dan inspeksi proteksi kebakaran di Mayapada Hospital Kuningan.',
+    appliedSkills: ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
+    visualMotif: 'audit',
+    evidencePhotos: [
+      {
+        src: '/assets/aistudio/mhkn_hse_dashboard.png',
+        caption: 'Dashboard Utama Portal HSE Mayapada Hospital Kuningan',
+        locationDetail: 'Kepatuhan K3 & Lingkungan · Inspeksi Peralatan · Reminder Komite K3',
+        coords: 'Mayapada Hospital Kuningan · Jakarta Selatan',
+        altitude: 'Dashboard Analitik',
+        date: '2026',
+        isMap: true,
+      },
+      {
+        src: '/assets/aistudio/mhkn_hse_login.png',
+        caption: 'Halaman Beranda & Akses Masuk Portal HSE (MHKN)',
+        locationDetail: 'Pilar Keselamatan & Kesehatan Kerja serta Pengelolaan Lingkungan',
+        coords: 'Jl. H.R. Rasuna Said Kav. C-17, Jakarta Selatan',
+        altitude: 'Portal Akses',
+        date: '2026',
+        isMap: true,
+      },
+      {
+        src: '/assets/aistudio/mhkn_hse_insiden_light.png',
+        caption: 'Modul Pelaporan Insiden K3 & Alur Investigasi 4 Tahap (Mode Terang)',
+        locationDetail: 'KAK, PAK, Near Miss & KTA · Investigasi PDCA · Rujukan PLKK BPJSTK',
+        coords: 'Modul K3 · Pelaporan Insiden',
+        altitude: 'Mode Terang',
+        date: '2026',
+        isMap: true,
+      },
+      {
+        src: '/assets/aistudio/mhkn_hse_insiden_dark.png',
+        caption: 'Modul Pelaporan Insiden & Statistik P2K3 2026 (Mode Gelap)',
+        locationDetail: 'Antarmuka Mode Gelap · Daftar Investigasi & Export Statistik P2K3',
+        coords: 'Modul K3 · Pelaporan Insiden',
+        altitude: 'Mode Gelap',
+        date: '2026',
+        isMap: true,
+      },
+      {
+        src: '/assets/aistudio/mhkn_hse_apar_check.png',
+        caption: 'Modul Proteksi Kebakaran — Kartu Pemeriksaan APAR Digital 2026',
+        locationDetail: 'Checklist Inspeksi Bulanan APAR · Barcode Unit & Riwayat PIC',
+        coords: 'Modul K3 · Proteksi Kebakaran',
+        altitude: 'Inspeksi APAR',
+        date: '2026',
+        isMap: true,
+      },
+    ],
+  },
+  {
     id: 'proj-ta-longsor',
     title: 'Pemetaan Kerentanan Tanah Longsor & Mitigasi Desa Tangguh Bencana',
     shortTitle: 'Pemetaan Longsor Mulyaharja (GIS)',
@@ -1015,7 +1086,7 @@ export const SKILLS: SkillItem[] = [
     categoryLabel: 'Keahlian Lingkungan',
     description: 'Inspeksi K3, izin kerja, risk register, proteksi kebakaran & K3 listrik/RS.',
     relatedExperienceIds: ['exp-mayapada', 'exp-pln-bogor'],
-    relatedProjectIds: [],
+    relatedProjectIds: ['proj-portal-hse-mhkn'],
   },
   {
     name: 'GIS & Spatial Analysis',
@@ -1047,7 +1118,7 @@ export const SKILLS: SkillItem[] = [
     categoryLabel: 'Keahlian Lingkungan',
     description: 'Sampling TSP, uji kualitas air, data bank sampah & analisis vegetasi.',
     relatedExperienceIds: ['exp-mayapada', 'exp-tirta-asasta', 'exp-pln-bogor', 'exp-dlh-bogor'],
-    relatedProjectIds: ['proj-ekologi-vegetasi'],
+    relatedProjectIds: ['proj-portal-hse-mhkn', 'proj-ekologi-vegetasi'],
   },
   {
     name: 'RKL-RPL',
@@ -1063,7 +1134,7 @@ export const SKILLS: SkillItem[] = [
     categoryLabel: 'Keahlian Lingkungan',
     description: 'Audit internal pengolahan air dan evaluasi kepatuhan lingkungan.',
     relatedExperienceIds: ['exp-tirta-asasta'],
-    relatedProjectIds: [],
+    relatedProjectIds: ['proj-portal-hse-mhkn'],
   },
   {
     name: 'Kepemimpinan',
@@ -1087,7 +1158,7 @@ export const SKILLS: SkillItem[] = [
     categoryLabel: 'Soft Skill',
     description: 'Analisis risiko K3, optimasi dosis jartest & rekomendasi mitigasi longsor.',
     relatedExperienceIds: ['exp-mayapada', 'exp-tirta-asasta', 'exp-dlh-bogor'],
-    relatedProjectIds: ['proj-ta-longsor', 'proj-bioremediasi-tahu'],
+    relatedProjectIds: ['proj-portal-hse-mhkn', 'proj-ta-longsor', 'proj-bioremediasi-tahu'],
   },
   {
     name: 'Kerja Sama Tim',

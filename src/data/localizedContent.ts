@@ -553,6 +553,63 @@ const EXPERIENCES_EN: ExperienceItem[] = [
 const PROJECTS_EN: ProjectItem[] = [
   {
     ...PROJECTS[0],
+    title: 'Health Safety Environment (HSE) Web Portal — Mayapada Hospital Kuningan',
+    shortTitle: 'Mayapada Hospital HSE Web Portal',
+    courseOrContext: 'HSE Internship · Mayapada Hospital Kuningan',
+    role: 'HSE Intern & Portal Developer',
+    domainLabel: 'HSE & Safety System',
+    location: 'Kuningan, South Jakarta',
+    fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
+    summary:
+      'Developed Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.',
+    details: [
+      'Designed an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.',
+      'Built a K3 Incident Reporting module (workplace accidents, occupational illness, near misses) with a 4-stage PDCA investigation workflow, IGD/PLKK BPJSTK referral flow, and P2K3 statistics export.',
+      'Implemented a digital Fire Protection APAR Inspection Card with unit barcode tracking, monthly condition checklists, and dual light/dark mode support.',
+    ],
+    impact:
+      'Digitized HSE compliance monitoring (OHS & Environment), P2K3 incident reporting, and fire protection inspections across Mayapada Hospital Kuningan.',
+    appliedSkills: ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'],
+    evidencePhotos: [
+      {
+        ...PROJECTS[0].evidencePhotos![0],
+        caption: 'Mayapada Hospital Kuningan HSE Portal Main Dashboard',
+        locationDetail: 'OHS & Environmental Compliance · Equipment Inspection · P2K3 Reminders',
+        coords: 'Mayapada Hospital Kuningan · South Jakarta',
+        altitude: 'Analytics Dashboard',
+      },
+      {
+        ...PROJECTS[0].evidencePhotos![1],
+        caption: 'HSE Portal Welcome & Access Screen (MHKN)',
+        locationDetail: 'Occupational Health & Safety and Environmental Management Pillars',
+        coords: 'Jl. H.R. Rasuna Said Kav. C-17, South Jakarta',
+        altitude: 'Access Portal',
+      },
+      {
+        ...PROJECTS[0].evidencePhotos![2],
+        caption: 'K3 Incident Reporting & 4-Stage Investigation Workflow (Light Mode)',
+        locationDetail: 'Workplace Accidents, PAK & Near Miss · PDCA Investigation · BPJSTK PLKK',
+        coords: 'OHS Module · Incident Reporting',
+        altitude: 'Light Mode',
+      },
+      {
+        ...PROJECTS[0].evidencePhotos![3],
+        caption: 'Incident Reporting & 2026 P2K3 Statistics Module (Dark Mode)',
+        locationDetail: 'Dark Mode UI · Investigation Queue & P2K3 Statistics Export',
+        coords: 'OHS Module · Incident Reporting',
+        altitude: 'Dark Mode',
+      },
+      {
+        ...PROJECTS[0].evidencePhotos![4],
+        caption: 'Fire Protection Module — 2026 Digital APAR Inspection Card',
+        locationDetail: 'Monthly APAR Inspection Checklist · Unit Barcode & PIC History',
+        coords: 'OHS Module · Fire Protection',
+        altitude: 'APAR Inspection',
+      },
+    ],
+  },
+  {
+    ...PROJECTS[1],
     title: 'Landslide Susceptibility Mapping & Disaster-Resilient Village Mitigation',
     shortTitle: 'Mulyaharja Landslide Mapping (GIS)',
     courseOrContext: 'Final Thesis · IPB University',
@@ -570,38 +627,38 @@ const PROJECTS_EN: ProjectItem[] = [
     appliedSkills: ['GIS', 'QGIS', 'Spatial Analysis', 'Problem Solving'],
     evidencePhotos: [
       {
-        ...PROJECTS[0].evidencePhotos![0],
+        ...PROJECTS[1].evidencePhotos![0],
         caption: 'Mulyaharja Landslide Susceptibility Map (2026)',
         locationDetail: 'Low, Moderate & High Zones · BIG / QGIS',
         altitude: 'Scale 1:25,000',
         date: 'Final Thesis 2026',
       },
       {
-        ...PROJECTS[0].evidencePhotos![1],
+        ...PROJECTS[1].evidencePhotos![1],
         caption: 'Mulyaharja Actual Land Use / Land Cover Map (2026)',
         locationDetail: 'Settlements, Rice Fields, Forest, Shrubland, Water Bodies',
         altitude: 'Scale 1:25,000',
         date: 'Final Thesis 2026',
       },
       {
-        ...PROJECTS[0].evidencePhotos![2],
+        ...PROJECTS[1].evidencePhotos![2],
         caption: 'Steep Cliff & Slope Stability Field Survey',
         altitude: 'Elevation 427 m',
       },
       {
-        ...PROJECTS[0].evidencePhotos![3],
+        ...PROJECTS[1].evidencePhotos![3],
         caption: 'Riverbank Erosion Observation near Settlement',
         altitude: 'Elevation 297 m',
       },
       {
-        ...PROJECTS[0].evidencePhotos![4],
+        ...PROJECTS[1].evidencePhotos![4],
         caption: 'Roadside Landslide Deposit Documentation',
         altitude: 'Elevation 427 m',
       },
     ],
   },
   {
-    ...PROJECTS[1],
+    ...PROJECTS[2],
     title: 'Tofu Factory Wastewater Treatment Innovation (Ibu Omi)',
     shortTitle: 'Tofu Wastewater Bioremediation',
     courseOrContext: 'Bioremediation Course',
@@ -619,7 +676,7 @@ const PROJECTS_EN: ProjectItem[] = [
     appliedSkills: ['Wastewater Treatment', 'Leadership', 'Communication', 'SketchUp'],
     evidencePhotos: [
       {
-        ...PROJECTS[1].evidencePhotos![0],
+        ...PROJECTS[2].evidencePhotos![0],
         caption: 'Phytofiltration Unit Handover & Community Outreach with Ibu Omi',
         locationDetail: 'Ibu Omi Tofu Factory · Recover The World by Phytofiltration',
         coords: 'Bogor City, West Java',
@@ -627,7 +684,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'May 2024',
       },
       {
-        ...PROJECTS[1].evidencePhotos![1],
+        ...PROJECTS[2].evidencePhotos![1],
         caption: 'Bioreactor Drilling & Phytofiltration Media Assembly',
         locationDetail: 'Reactor Tank Fabrication & Water Hyacinth Filter Setup',
         coords: 'Bogor City, West Java',
@@ -637,7 +694,7 @@ const PROJECTS_EN: ProjectItem[] = [
     ],
   },
   {
-    ...PROJECTS[2],
+    ...PROJECTS[3],
     title: 'Water Conservation Movement (GEVATIRTHA)',
     shortTitle: 'Water Conservation (GEVATIRTHA)',
     courseOrContext: 'Natural Resource Conservation Course',
@@ -654,7 +711,7 @@ const PROJECTS_EN: ProjectItem[] = [
     appliedSkills: ['Water Treatment', 'Time Management', 'Teamwork'],
     evidencePhotos: [
       {
-        ...PROJECTS[2].evidencePhotos![0],
+        ...PROJECTS[3].evidencePhotos![0],
         caption: 'IPB Committee & Student Participants Group Photo — GEVATIRTHA',
         locationDetail: 'Water Conservation Community Service · Bogor City',
         coords: 'Bogor City, West Java',
@@ -662,7 +719,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'GEVATIRTHA 2024',
       },
       {
-        ...PROJECTS[2].evidencePhotos![1],
+        ...PROJECTS[3].evidencePhotos![1],
         caption: 'Plastic Bottle Upcycling Workshop & Seedling Preparation',
         locationDetail: 'Environmental Education & Student Planting Action',
         coords: 'Bogor City, West Java',
@@ -670,7 +727,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'GEVATIRTHA 2024',
       },
       {
-        ...PROJECTS[2].evidencePhotos![2],
+        ...PROJECTS[3].evidencePhotos![2],
         caption: 'Student Group Mentoring & Plastic Bottle Dropbox Initiative',
         locationDetail: 'Group 8 · Plastic Smart Cities & Planting',
         coords: 'Bogor City, West Java',
@@ -680,7 +737,7 @@ const PROJECTS_EN: ProjectItem[] = [
     ],
   },
   {
-    ...PROJECTS[3],
+    ...PROJECTS[4],
     title: 'Field Vegetation Analysis',
     shortTitle: 'Field Vegetation Analysis',
     courseOrContext: 'Ecology Course',
@@ -697,7 +754,7 @@ const PROJECTS_EN: ProjectItem[] = [
     appliedSkills: ['Environmental Monitoring', 'Teamwork', 'Time Management'],
     evidencePhotos: [
       {
-        ...PROJECTS[3].evidencePhotos![0],
+        ...PROJECTS[4].evidencePhotos![0],
         caption: 'IPB Field Vegetation Analysis Survey Team Group Photo',
         locationDetail: 'Ecological Field Survey Briefing · IPB University',
         coords: 'Bogor City, West Java',
@@ -705,7 +762,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'Vegetation Analysis 2023',
       },
       {
-        ...PROJECTS[3].evidencePhotos![1],
+        ...PROJECTS[4].evidencePhotos![1],
         caption: 'Broad-Leaf Specimen Identification & Transect Plot Marking',
         locationDetail: 'Understorey Sampling Plot · Stake & Transect Tape',
         coords: 'Bogor City, West Java',
@@ -713,7 +770,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'Vegetation Analysis 2023',
       },
       {
-        ...PROJECTS[3].evidencePhotos![2],
+        ...PROJECTS[4].evidencePhotos![2],
         caption: 'Understorey Leaf Morphology Observation Along Transect Line',
         locationDetail: 'Ground-Cover Flora Inventory & Plot Measurement',
         coords: 'Bogor City, West Java',
@@ -721,7 +778,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'Vegetation Analysis 2023',
       },
       {
-        ...PROJECTS[3].evidencePhotos![3],
+        ...PROJECTS[4].evidencePhotos![3],
         caption: 'In-Situ Ground-Cover Vegetation & Flora Diversity Documentation',
         locationDetail: 'Understorey Species Composition Observation',
         coords: 'Bogor City, West Java',
@@ -731,7 +788,7 @@ const PROJECTS_EN: ProjectItem[] = [
     ],
   },
   {
-    ...PROJECTS[4],
+    ...PROJECTS[5],
     title: 'Likista Student Olympiad (OMATA) 2024',
     shortTitle: 'Likista Student Olympiad (OMATA)',
     courseOrContext: 'LIKISTA Vocational Student Association · IPB',
@@ -751,7 +808,7 @@ const PROJECTS_EN: ProjectItem[] = [
     appliedSkills: ['Leadership', 'Communication', 'Teamwork', 'Time Management'],
     evidencePhotos: [
       {
-        ...PROJECTS[4].evidencePhotos![0],
+        ...PROJECTS[5].evidencePhotos![0],
         caption: 'OMATA 2024 Organizing Committee Group Photo at Main Venue',
         locationDetail: 'Indoor Sports Hall · LIKISTA Student Association IPB',
         coords: 'Bogor City, West Java',
@@ -759,7 +816,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'OMATA 2024',
       },
       {
-        ...PROJECTS[4].evidencePhotos![1],
+        ...PROJECTS[5].evidencePhotos![1],
         caption: 'Trophy Presentation by OMATA 2024 Chief Executive',
         locationDetail: 'Closing & Awarding Ceremony · "Dare to Collaborate in Competition"',
         coords: 'Bogor City, West Java',
@@ -767,7 +824,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'OMATA 2024',
       },
       {
-        ...PROJECTS[4].evidencePhotos![2],
+        ...PROJECTS[5].evidencePhotos![2],
         caption: 'OMATA 2024 Category Winners & Overall Champion Documentation',
         locationDetail: 'Overall Champion, Futsal, Badminton, Solo Vocal & Mobile Legends',
         coords: 'Bogor City, West Java',
@@ -775,7 +832,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'OMATA 2024',
       },
       {
-        ...PROJECTS[4].evidencePhotos![3],
+        ...PROJECTS[5].evidencePhotos![3],
         caption: 'OMATA 2024 Futsal Tournament Participating Squads',
         locationDetail: 'Inter-Department Match · Environmental & Chemical Analysis',
         coords: 'Bogor City, West Java',
@@ -783,7 +840,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'OMATA 2024',
       },
       {
-        ...PROJECTS[4].evidencePhotos![4],
+        ...PROJECTS[5].evidencePhotos![4],
         caption: 'Cross-Program Vocational Futsal Contingents at OMATA 2024',
         locationDetail: 'Sportsmanship & Inter-Department Student Collaboration',
         coords: 'Bogor City, West Java',
@@ -791,7 +848,7 @@ const PROJECTS_EN: ProjectItem[] = [
         date: 'OMATA 2024',
       },
       {
-        ...PROJECTS[4].evidencePhotos![5],
+        ...PROJECTS[5].evidencePhotos![5],
         caption: 'LIKISTA Committee Coordination & Pre-Event Preparation Meeting',
         locationDetail: 'Cross-Division Planning Session for OMATA 2024',
         coords: 'IPB Campus, Bogor City',
@@ -1031,12 +1088,12 @@ export function getLocalizedPortfolioData(lang: Language): LocalizedPortfolioDat
 export const UI_COPY = {
   id: {
     nav: {
-      overview: 'Ikhtisar & Peta',
-      overviewSub: 'Ringkasan profil & bidang',
+      overview: 'Ringkasan',
+      overviewSub: 'Profil & bidang keahlian',
       experience: 'Riwayat Kerja',
       experienceSub: '5 peran industri & kampus',
       projects: 'Proyek & Riset',
-      projectsSub: '4 proyek & organisasi',
+      projectsSub: '6 proyek & organisasi',
       certifications: 'Sertifikasi',
       certificationsSub: 'LSP K3 & unit kompetensi',
       education: 'Studi & Kuliah',
@@ -1065,7 +1122,7 @@ export const UI_COPY = {
     header: {
       portal: 'Portal',
       tabs: {
-        overview: 'Ikhtisar & Peta',
+        overview: 'Ringkasan',
         experience: 'Riwayat Kerja & Magang',
         projects: 'Proyek & Riset',
         certifications: 'Sertifikasi',
@@ -1102,7 +1159,7 @@ export const UI_COPY = {
       achievementsSub: 'Data terverifikasi dari riwayat studi, magang & proyek lapangan',
       achievements: {
         projectsLabel: 'Proyek & Riset',
-        projectsContext: 'GIS Longsor, Bioremediasi & Lapangan',
+        projectsContext: 'Portal HSE, GIS Longsor & Bioremediasi',
         experienceLabel: 'Pengalaman & Instansi',
         experienceContext: 'Mayapada, PLN, Tirta Asasta, DLH & IPB',
         certLabel: 'Sertifikasi LSP K3',
@@ -1262,12 +1319,12 @@ export const UI_COPY = {
   },
   en: {
     nav: {
-      overview: 'Overview & Map',
-      overviewSub: 'Profile & expertise map',
+      overview: 'Overview',
+      overviewSub: 'Profile & core expertise',
       experience: 'Work Experience',
       experienceSub: '5 industry & campus roles',
       projects: 'Projects & Research',
-      projectsSub: '4 projects & leadership',
+      projectsSub: '6 projects & leadership',
       certifications: 'Certifications',
       certificationsSub: 'LSP OHS & competencies',
       education: 'Education',
@@ -1296,7 +1353,7 @@ export const UI_COPY = {
     header: {
       portal: 'Portal',
       tabs: {
-        overview: 'Overview & Map',
+        overview: 'Overview',
         experience: 'Work & Internship History',
         projects: 'Projects & Research',
         certifications: 'Certifications',
@@ -1333,7 +1390,7 @@ export const UI_COPY = {
       achievementsSub: 'Verified metrics across internships, research & certifications',
       achievements: {
         projectsLabel: 'Projects & Research',
-        projectsContext: 'Landslide GIS, Bioremediation & Water',
+        projectsContext: 'HSE Portal, Landslide GIS & Bioremediation',
         experienceLabel: 'Field & Industry Roles',
         experienceContext: 'Mayapada, PLN, Tirta Asasta, DLH & IPB',
         certLabel: 'Certifications Earned',

@@ -484,6 +484,7 @@ export function CourseDocumentsModal({
   const isPhysicsCourse = /fisika|physics/i.test(courseName);
   const isEnglishCourse = /bahasa inggris|english/i.test(courseName);
   const isEcoEnvCourse = /ekonomi lingkungan|environmental economics/i.test(courseName);
+  const isChemCourse = /kimia dasar|environmental chemistry/i.test(courseName);
   const overviewHeading = isCsrCourse
     ? lang === 'en'
       ? 'CSR Field Survey, Questionnaire Design & Mining Sector Study'
@@ -492,7 +493,11 @@ export function CourseDocumentsModal({
       ? lang === 'en'
         ? 'Indoor Air Quality Study & Bogor Zoological Museum Valuation'
         : 'Kajian Kualitas Udara SMK Wikrama & Manfaat Museum Zoologi Bogor'
-      : isInstCourse
+      : isChemCourse
+        ? lang === 'en'
+          ? 'Water Chemistry Labs: pH/EC/TS/TSS/TDS, Turbidity, Iron (Fe) & Nitrite–Nitrate–Ammonia'
+          : 'Praktikum Parameter Air, Kekeruhan, Kadar Besi (Fe) & Nitrit–Nitrat–Amoniak'
+        : isInstCourse
         ? lang === 'en'
           ? 'Noise Monitoring (SLM), Salinity–EC Lab & Spectrophotometry Report'
           : 'Praktikum Kebisingan (SLM), Salinitas–DHL & Laporan Spektrofotometri'
@@ -542,7 +547,7 @@ export function CourseDocumentsModal({
                   ? lang === 'en'
                     ? `${documents.length} Lab Activities · ${unifiedSnapshots.length} Photos & Report`
                     : `${documents.length} Kegiatan Praktikum · ${unifiedSnapshots.length} Foto & Laporan`
-                  : isEcologyCourse || isPhysicsCourse
+                  : isEcologyCourse || isPhysicsCourse || isChemCourse
                     ? lang === 'en'
                       ? `${documents.length} Lab Activities · ${unifiedSnapshots.length} Documentation Items`
                       : `${documents.length} Kegiatan Praktikum · ${unifiedSnapshots.length} Dokumentasi`
@@ -593,7 +598,7 @@ export function CourseDocumentsModal({
               <span className="hidden sm:inline-flex status-pill status-pill-emerald">
                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  {isInstCourse || isEcologyCourse || isPhysicsCourse
+                  {isInstCourse || isEcologyCourse || isPhysicsCourse || isChemCourse
                     ? lang === 'en'
                       ? 'Lab Documentation'
                       : 'Dokumentasi Praktikum'
@@ -845,7 +850,11 @@ export function CourseDocumentsModal({
                             ? lang === 'en'
                               ? `Study Report & Presentation Slides (${unifiedSnapshots.length})`
                               : `Dokumentasi Laporan & Slide (${unifiedSnapshots.length})`
-                            : isEnglishCourse
+                            : isChemCourse
+                              ? lang === 'en'
+                                ? `Basic Chemistry Practicum Documentation (${unifiedSnapshots.length})`
+                                : `Dokumentasi Praktikum Kimia Dasar (${unifiedSnapshots.length})`
+                              : isEnglishCourse
                               ? lang === 'en'
                                 ? `Class Documentation & Slides (${unifiedSnapshots.length})`
                                 : `Dokumentasi Kelas & Slide Materi (${unifiedSnapshots.length})`
@@ -886,7 +895,7 @@ export function CourseDocumentsModal({
                   >
                     <div
                       className={`relative w-full ${
-                        isInstCourse || isEcologyCourse || isPhysicsCourse || isEcoEnvCourse
+                        isInstCourse || isEcologyCourse || isPhysicsCourse || isEcoEnvCourse || isChemCourse
                           ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950/90'
                           : !hasPdfFiles
                             ? 'aspect-[16/9] bg-slate-950/95'

@@ -518,8 +518,8 @@
     <!-- Mobile Top Header -->
     <header id="mobile-header" class="lg:hidden sticky top-0 z-40 h-12 ios-glass-header px-3 sm:px-4 flex items-center justify-between gap-2.5"></header>
 
-    <!-- Desktop Sidebar -->
-    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-[276px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen ios-glass-sidebar z-30"></aside>
+    <!-- Desktop Collapsible Sidebar -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-[276px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen ios-glass-sidebar z-30 overflow-hidden transition-[width,opacity] duration-300 ease-out"></aside>
 
     <!-- Mobile Slide-Over Drawer -->
     <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden"></div>
@@ -594,6 +594,8 @@
 
       var ICONS = {
         menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+        panelLeftClose: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+        panelLeftOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
         x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
         moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -931,6 +933,32 @@
         var en = lang === 'en';
         return [
           {
+            id: 'proj-portal-hse-mhkn',
+            title: en ? 'Health Safety Environment (HSE) Web Portal — Mayapada Hospital Kuningan' : 'Portal Web Health Safety Environment (HSE) — Mayapada Hospital Kuningan',
+            shortTitle: en ? 'Mayapada Hospital HSE Web Portal' : 'Portal Web HSE Mayapada Hospital',
+            courseOrContext: en ? 'HSE Internship · Mayapada Hospital Kuningan' : 'Magang HSE · Mayapada Hospital Kuningan',
+            role: en ? 'HSE Intern & Portal Developer' : 'HSE Intern & Pengembang Portal',
+            domain: 'audit-sanitation',
+            domainLabel: en ? 'HSE & Safety System' : 'Sistem HSE & K3',
+            location: en ? 'Kuningan, South Jakarta' : 'Kuningan, Jakarta Selatan',
+            year: '2026',
+            fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
+            featured: true,
+            summary: en ? 'Developed Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.' : 'Pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
+            details: en
+              ? ['Designed an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.', 'Built a K3 Incident Reporting module (workplace accidents, occupational illness, near misses) with a 4-stage PDCA investigation workflow, IGD/PLKK BPJSTK referral flow, and P2K3 statistics export.', 'Implemented a digital Fire Protection APAR Inspection Card with unit barcode tracking, monthly condition checklists, and dual light/dark mode support.']
+              : ['Merancang dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.', 'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) lengkap dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, serta export statistik P2K3.', 'Menyediakan modul Proteksi Kebakaran berupa Kartu Pemeriksaan APAR digital bulanan berbasis kode unit/barcode dengan dukungan tampilan mode terang dan gelap.'],
+            impact: en ? 'Digitized HSE compliance monitoring (OHS & Environment), P2K3 incident reporting, and fire protection inspections across Mayapada Hospital Kuningan.' : 'Digitalisasi pencatatan, pemantauan kepatuhan HSE (K3 & Lingkungan), pelaporan insiden P2K3, dan inspeksi proteksi kebakaran di Mayapada Hospital Kuningan.',
+            appliedSkills: en ? ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'] : ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
+            evidencePhotos: [
+              { src: '/assets/aistudio/mhkn_hse_dashboard.png', caption: en ? 'Mayapada Hospital Kuningan HSE Portal Main Dashboard' : 'Dashboard Utama Portal HSE Mayapada Hospital Kuningan', locationDetail: en ? 'OHS & Environmental Compliance · Equipment Inspection · P2K3 Reminders' : 'Kepatuhan K3 & Lingkungan · Inspeksi Peralatan · Reminder Komite K3', coords: en ? 'Mayapada Hospital Kuningan · South Jakarta' : 'Mayapada Hospital Kuningan · Jakarta Selatan', altitude: en ? 'Analytics Dashboard' : 'Dashboard Analitik', date: '2026', isMap: true },
+              { src: '/assets/aistudio/mhkn_hse_login.png', caption: en ? 'HSE Portal Welcome & Access Screen (MHKN)' : 'Halaman Beranda & Akses Masuk Portal HSE (MHKN)', locationDetail: en ? 'Occupational Health & Safety and Environmental Management Pillars' : 'Pilar Keselamatan & Kesehatan Kerja serta Pengelolaan Lingkungan', coords: en ? 'Jl. H.R. Rasuna Said Kav. C-17, South Jakarta' : 'Jl. H.R. Rasuna Said Kav. C-17, Jakarta Selatan', altitude: en ? 'Access Portal' : 'Portal Akses', date: '2026', isMap: true },
+              { src: '/assets/aistudio/mhkn_hse_insiden_light.png', caption: en ? 'K3 Incident Reporting & 4-Stage Investigation Workflow (Light Mode)' : 'Modul Pelaporan Insiden K3 & Alur Investigasi 4 Tahap (Mode Terang)', locationDetail: en ? 'Workplace Accidents, PAK & Near Miss · PDCA Investigation · BPJSTK PLKK' : 'KAK, PAK, Near Miss & KTA · Investigasi PDCA · Rujukan PLKK BPJSTK', coords: en ? 'OHS Module · Incident Reporting' : 'Modul K3 · Pelaporan Insiden', altitude: en ? 'Light Mode' : 'Mode Terang', date: '2026', isMap: true },
+              { src: '/assets/aistudio/mhkn_hse_insiden_dark.png', caption: en ? 'Incident Reporting & 2026 P2K3 Statistics Module (Dark Mode)' : 'Modul Pelaporan Insiden & Statistik P2K3 2026 (Mode Gelap)', locationDetail: en ? 'Dark Mode UI · Investigation Queue & P2K3 Statistics Export' : 'Antarmuka Mode Gelap · Daftar Investigasi & Export Statistik P2K3', coords: en ? 'OHS Module · Incident Reporting' : 'Modul K3 · Pelaporan Insiden', altitude: en ? 'Dark Mode' : 'Mode Gelap', date: '2026', isMap: true },
+              { src: '/assets/aistudio/mhkn_hse_apar_check.png', caption: en ? 'Fire Protection Module — 2026 Digital APAR Inspection Card' : 'Modul Proteksi Kebakaran — Kartu Pemeriksaan APAR Digital 2026', locationDetail: en ? 'Monthly APAR Inspection Checklist · Unit Barcode & PIC History' : 'Checklist Inspeksi Bulanan APAR · Barcode Unit & Riwayat PIC', coords: en ? 'OHS Module · Fire Protection' : 'Modul K3 · Proteksi Kebakaran', altitude: en ? 'APAR Inspection' : 'Inspeksi APAR', date: '2026', isMap: true },
+            ],
+          },
+          {
             id: 'proj-ta-longsor',
             title: en ? 'Landslide Susceptibility Mapping & Disaster-Resilient Village Mitigation' : 'Pemetaan Kerentanan Tanah Longsor & Mitigasi Desa Tangguh Bencana',
             shortTitle: en ? 'Mulyaharja Landslide Mapping (GIS)' : 'Pemetaan Longsor Mulyaharja (GIS)',
@@ -1136,16 +1164,16 @@
           { name: 'SketchUp', cat: 'technical', catLabel: catT, desc: en ? '3D conceptual modeling for wastewater treatment units.' : 'Pemodelan 3D konseptual alat pengolahan limbah.', exp: [], proj: ['proj-bioremediasi-tahu'] },
           { name: 'Microsoft Office', cat: 'technical', catLabel: catT, desc: en ? 'Hazardous/domestic waste inventories, SIMPEL/SKL reporting, annual reports & MFK docs.' : 'Inventarisasi limbah B3/domestik, pelaporan SIMPEL/SKL, laporan tahunan & dokumen MFK.', exp: ['exp-mayapada', 'exp-dlh-bogor'], proj: ['proj-ta-longsor'] },
           { name: 'Canva', cat: 'technical', catLabel: catT, desc: en ? 'Environmental outreach materials, campaign posters, and technical presentations.' : 'Desain materi edukasi lingkungan, poster sosialisasi, dan presentasi teknis.', exp: [], proj: ['proj-bioremediasi-tahu', 'proj-gevatirtha'] },
-          { name: 'K3/HSE', cat: 'environmental', catLabel: catE, desc: en ? 'OHS inspections, work permits, risk registers, fire protection & hospital/electrical safety.' : 'Inspeksi K3, izin kerja, risk register, proteksi kebakaran & K3 listrik/RS.', exp: ['exp-mayapada', 'exp-pln-bogor'], proj: [] },
+          { name: 'K3/HSE', cat: 'environmental', catLabel: catE, desc: en ? 'OHS inspections, work permits, risk registers, fire protection & hospital/electrical safety.' : 'Inspeksi K3, izin kerja, risk register, proteksi kebakaran & K3 listrik/RS.', exp: ['exp-mayapada', 'exp-pln-bogor'], proj: ['proj-portal-hse-mhkn'] },
           { name: 'GIS & Spatial Analysis', cat: 'environmental', catLabel: catE, desc: en ? 'Spatial hazard analysis for landslide mitigation & GIS laboratory instruction.' : 'Analisis keruangan mitigasi longsor & asistensi praktikum GIS.', exp: ['exp-ipb-asdos'], proj: ['proj-ta-longsor'] },
           { name: 'Water Treatment', cat: 'environmental', catLabel: catE, desc: en ? 'WTP operations (intake to filtration), coagulant jar tests, chlorine dosing & water conservation.' : 'Unit IPA (intake–filter), jartest koagulan, gas klor & konservasi air.', exp: ['exp-tirta-asasta'], proj: ['proj-gevatirtha'] },
           { name: 'Wastewater Treatment', cat: 'environmental', catLabel: catE, desc: en ? 'Phytofiltration tofu wastewater bioremediation & hazardous/domestic waste management.' : 'Bioremediasi fitofiltrasi limbah tahu & pengelolaan limbah B3/domestik.', exp: ['exp-mayapada'], proj: ['proj-bioremediasi-tahu'] },
-          { name: 'Environmental Monitoring', cat: 'environmental', catLabel: catE, desc: en ? 'TSP air sampling, water quality testing, waste bank inventories & vegetation surveys.' : 'Sampling TSP, uji kualitas air, data bank sampah & analisis vegetasi.', exp: ['exp-mayapada', 'exp-tirta-asasta', 'exp-pln-bogor', 'exp-dlh-bogor'], proj: ['proj-ekologi-vegetasi'] },
+          { name: 'Environmental Monitoring', cat: 'environmental', catLabel: catE, desc: en ? 'TSP air sampling, water quality testing, waste bank inventories & vegetation surveys.' : 'Sampling TSP, uji kualitas air, data bank sampah & analisis vegetasi.', exp: ['exp-mayapada', 'exp-tirta-asasta', 'exp-pln-bogor', 'exp-dlh-bogor'], proj: ['proj-portal-hse-mhkn', 'proj-ekologi-vegetasi'] },
           { name: 'RKL-RPL', cat: 'environmental', catLabel: catE, desc: en ? 'RKL-RPL statutory reporting to environmental agencies and AMDAL document evaluations.' : 'Pelaporan RKL-RPL ke DLH dan kajian dokumen AMDAL.', exp: ['exp-pln-bogor', 'exp-dlh-bogor'], proj: [] },
-          { name: 'Environmental Audit', cat: 'environmental', catLabel: catE, desc: en ? 'Internal water treatment audits and environmental compliance evaluations.' : 'Audit internal pengolahan air dan evaluasi kepatuhan lingkungan.', exp: ['exp-tirta-asasta'], proj: [] },
+          { name: 'Environmental Audit', cat: 'environmental', catLabel: catE, desc: en ? 'Internal water treatment audits and environmental compliance evaluations.' : 'Audit internal pengolahan air dan evaluasi kepatuhan lingkungan.', exp: ['exp-tirta-asasta'], proj: ['proj-portal-hse-mhkn'] },
           { name: en ? 'Leadership' : 'Kepemimpinan', cat: 'soft', catLabel: catS, desc: en ? 'Project Lead for bioremediation, Chief Executive of OMATA 2024 & IPB teaching assistant.' : 'Ketua Pelaksana proyek bioremediasi, OMATA 2024 & asisten dosen.', exp: ['exp-ipb-asdos'], proj: ['proj-bioremediasi-tahu', 'proj-omata-2024'] },
           { name: en ? 'Communication' : 'Komunikasi', cat: 'soft', catLabel: catS, desc: en ? 'Technical speaker, electrical safety campaigns & laboratory mentorship.' : 'Pemateri teknis, kampanye K3 kelistrikan & bimbingan praktikum.', exp: ['exp-ipb-asdos', 'exp-pln-bogor'], proj: ['proj-bioremediasi-tahu', 'proj-omata-2024'] },
-          { name: en ? 'Problem Solving' : 'Pemecahan Masalah', cat: 'soft', catLabel: catS, desc: en ? 'OHS risk analysis, jar test coagulant optimization & landslide mitigation planning.' : 'Analisis risiko K3, optimasi dosis jartest & rekomendasi mitigasi longsor.', exp: ['exp-mayapada', 'exp-tirta-asasta', 'exp-dlh-bogor'], proj: ['proj-ta-longsor', 'proj-bioremediasi-tahu'] },
+          { name: en ? 'Problem Solving' : 'Pemecahan Masalah', cat: 'soft', catLabel: catS, desc: en ? 'OHS risk analysis, jar test coagulant optimization & landslide mitigation planning.' : 'Analisis risiko K3, optimasi dosis jartest & rekomendasi mitigasi longsor.', exp: ['exp-mayapada', 'exp-tirta-asasta', 'exp-dlh-bogor'], proj: ['proj-portal-hse-mhkn', 'proj-ta-longsor', 'proj-bioremediasi-tahu'] },
           { name: en ? 'Teamwork' : 'Kerja Sama Tim', cat: 'soft', catLabel: catS, desc: en ? 'Cross-functional collaboration across industrial internships, fieldwork & student orgs.' : 'Kolaborasi lintas divisi pada magang industri, pengabdian & himpunan.', exp: ['exp-mayapada', 'exp-tirta-asasta', 'exp-pln-bogor'], proj: ['proj-gevatirtha', 'proj-ekologi-vegetasi', 'proj-omata-2024'] },
           { name: en ? 'Time Management' : 'Manajemen Waktu', cat: 'soft', catLabel: catS, desc: en ? 'Delivered concurrent internships, teaching assistance & engineering fieldwork on schedule.' : 'Menjalankan magang profesional, asistensi dosen & proyek secara simultan.', exp: ['exp-mayapada', 'exp-ipb-asdos'], proj: ['proj-gevatirtha', 'proj-ekologi-vegetasi', 'proj-omata-2024'] },
         ];
@@ -1628,6 +1656,70 @@
         ];
       }
 
+      function getKimiaDocs(lang) {
+        var en = lang === 'en';
+        return [
+          {
+            id: 'kimia-ts-tds-parameter',
+            title: en ? 'Physico-Chemical Water Parameters Lab (pH, Temp, EC, TS, TSS & TDS)' : 'Praktikum Parameter Fisika-Kimia Air (pH, Suhu, DHL, TS, TSS & TDS)',
+            subtitle: en ? 'Lab Data Sheet & Calculations' : 'Lembar Data & Perhitungan Praktikum',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230425-WA0009_2daa66f5.jpg', label: en ? 'TS, TSS & TDS Measurement Data Table' : 'Tabel Data Pengukuran TS, TSS & TDS', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230506-WA0018_7bfa3b5f.jpg', label: en ? 'pH, Temperature, EC, TS, TSS & TDS Calculations' : 'Lampiran Perhitungan pH, Suhu, DHL, TS, TSS & TDS', pageRef: '' },
+            ],
+          },
+          {
+            id: 'kimia-kekeruhan',
+            title: en ? 'Water Turbidity Analysis Lab (NTU Standard Curve)' : 'Praktikum Kekeruhan Air (Kurva Standar NTU)',
+            subtitle: en ? '100 mL Standard Curve Graph' : 'Grafik Kurva Standar 100 mL',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 1,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230505-WA0034_ecb87f68.jpg', label: en ? 'Turbidity (NTU) 100 mL Standard Curve Graph' : 'Grafik Kurva Standar Kekeruhan (NTU) 100 mL', pageRef: '' },
+            ],
+          },
+          {
+            id: 'kimia-kadar-besi',
+            title: en ? 'Iron (Fe) Concentration Analysis Lab' : 'Praktikum Analisis Kadar Besi (Fe)',
+            subtitle: en ? 'Calibration Curve & Water Sample Calculations' : 'Kurva Standar & Perhitungan Sampel Air',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230519-WA0013_88f1e3db.jpg', label: en ? 'Iron (Fe) Standard Calibration Curve Chart' : 'Grafik Kurva Standar Kadar Besi (Fe)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230525-WA0033_15a2b56c.jpg', label: en ? 'Iron (Fe) Concentration Table & Calculations (Lodaya, Artzimar & Bantarjati)' : 'Tabel & Perhitungan Kadar Besi (Lodaya, Artzimar & Bantarjati)', pageRef: '' },
+            ],
+          },
+          {
+            id: 'kimia-nitrit-nitrat-amoniak',
+            title: en ? 'Nitrite, Nitrate & Ammonia Analysis Lab' : 'Praktikum Analisis Nitrit, Nitrat & Amoniak',
+            subtitle: en ? 'Sample Concentration Calculation Notes' : 'Catatan Perhitungan Konsentrasi Sampel',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'June 2023' : 'Juni 2023',
+            pages: 1,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230608-WA0014_a6c718f3.jpg', label: en ? 'Nitrite (NaNO₂), Nitrate (KNO₃) & Ammonia (NH₄Cl) Calculation Notes' : 'Catatan Perhitungan Nitrit (NaNO₂), Nitrat (KNO₃) & Amoniak (NH₄Cl)', pageRef: '' },
+            ],
+          },
+        ];
+      }
+
       function getCoursework(lang) {
         var en = lang === 'en';
         var csrDocs = getCsrDocs(lang);
@@ -1637,6 +1729,7 @@
         var ekoDocs = getEkoDocs(lang);
         var fisDocs = getFisDocs(lang);
         var ekolingDocs = getEkolingDocs(lang);
+        var kimiaDocs = getKimiaDocs(lang);
         return [
           {
             semester: 1, termLabel: en ? '2022/2023 Odd' : '2022/2023 Ganjil',
@@ -1658,7 +1751,7 @@
               { code: 'LNK1105', name: en ? 'Corporate Social Responsibility (CSR)' : 'Tanggung Jawab Sosial Perusahaan (CSR)', sks: 2, archiveKey: 'csr', documents: csrDocs, focus: en ? 'CSR stakeholder survey, questionnaire & Minerba study.' : 'Survei stakeholder CSR, kuesioner & kajian Minerba.' },
               { code: 'LNK1109', name: en ? 'Environmental Economics' : 'Ekonomi Lingkungan', sks: 2, archiveKey: 'ekoling', documents: ekolingDocs, focus: en ? 'SMK Wikrama air quality & Bogor Zoological Museum studies.' : 'Kajian kualitas udara SMK Wikrama & manfaat Museum Zoologi Bogor.' },
               { code: 'SVI1108', name: en ? 'Civic Education' : 'Pendidikan Kewarganegaraan', sks: 2 },
-              { code: 'LNK1106', name: en ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan', sks: 3 },
+              { code: 'LNK1106', name: en ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan', sks: 3, archiveKey: 'kimia', documents: kimiaDocs, focus: en ? 'Water chemistry labs (pH, EC, TS/TSS/TDS, turbidity, Fe, nitrite–nitrate–ammonia).' : 'Praktikum parameter air (pH, DHL, TS/TSS/TDS, kekeruhan, Fe, nitrit–nitrat–amoniak).' },
               { code: 'LNK1107', name: en ? 'Soil Science' : 'Ilmu Tanah', sks: 3 },
               { code: 'LNK1108', name: en ? 'Environmental Microbiology' : 'Mikrobiologi Lingkungan', sks: 3 },
               { code: 'LNK1110', name: en ? 'Environmental Science' : 'Ilmu Lingkungan', sks: 3 },
@@ -1773,6 +1866,9 @@
         searchOpen: false,
         searchActiveIdx: 0,
         mobileDrawerOpen: false,
+        desktopSidebarOpen: (function () {
+          try { return localStorage.getItem('fabian-portfolio-sidebar') !== 'closed'; } catch (e) { return true; }
+        })(),
         fabOpen: false,
         // Modals: null | { type: 'cv', lang, tab } | { type: 'project', id, photoIdx, zoom } | { type: 'lightbox', photos, idx, title } | { type: 'gallery', category, viewMode, idx, zoom } | { type: 'csr', docIdx }
         modal: null,
@@ -1782,12 +1878,12 @@
         var en = state.lang === 'en';
         return {
           nav: {
-            overview: en ? 'Overview & Map' : 'Ikhtisar & Peta',
-            overviewSub: en ? 'Profile & expertise map' : 'Ringkasan profil & bidang',
+            overview: en ? 'Overview' : 'Ringkasan',
+            overviewSub: en ? 'Profile & core expertise' : 'Profil & bidang keahlian',
             experience: en ? 'Work Experience' : 'Riwayat Kerja',
             experienceSub: en ? '5 industry & campus roles' : '5 peran industri & kampus',
             projects: en ? 'Projects & Research' : 'Proyek & Riset',
-            projectsSub: en ? '5 projects & leadership' : '5 proyek & organisasi',
+            projectsSub: en ? '6 projects & leadership' : '6 proyek & organisasi',
             certifications: en ? 'Certifications' : 'Sertifikasi',
             certificationsSub: en ? 'LSP OHS & competencies' : 'LSP K3 & unit kompetensi',
             education: en ? 'Education' : 'Studi & Kuliah',
@@ -1826,7 +1922,7 @@
             timeline: en ? 'Career Snapshot (2023 – 2026)' : 'Linimasa Singkat (2023 – 2026)',
             viewRole: en ? 'View Role Details' : 'Lihat Detail Peran',
             kpis: [
-              { num: 5, suffix: '', dec: 0, label: en ? 'Projects & Research' : 'Proyek & Riset', sub: en ? 'GIS, Bioremediation & Fieldwork' : 'GIS Longsor, Bioremediasi & Lapangan', tab: 'projects' },
+              { num: 6, suffix: '', dec: 0, label: en ? 'Projects & Research' : 'Proyek & Riset', sub: en ? 'HSE Portal, Landslide GIS & Bioremediation' : 'Portal HSE, GIS Longsor & Bioremediasi', tab: 'projects' },
               { num: 5, suffix: '', dec: 0, label: en ? 'Work & Internships' : 'Pengalaman & Instansi', sub: 'Mayapada, PLN, Tirta Asasta, DLH, IPB', tab: 'experience' },
               { num: 1, suffix: '', dec: 0, label: en ? 'National OHS Cert.' : 'Sertifikasi K3 LSP', sub: en ? 'LSP Vokasi IPB · Jul 2026' : 'LSP Vokasi IPB · Jul 2026', tab: 'certifications' },
               { num: 3.52, suffix: '', dec: 2, label: en ? 'IPB University GPA' : 'IPK IPB University', sub: 'S.Tr.T.L. · 2022–2026', tab: 'education' },
@@ -1897,10 +1993,10 @@
             cardView: en ? 'Cards' : 'Kartu',
             colCode: en ? 'Code' : 'Kode',
             colCourse: en ? 'Course & Focus' : 'Mata Kuliah & Fokus',
-            colRelated: en ? 'Related Work' : 'Karya Terkait',
-            viewProject: en ? 'Open Project' : 'Lihat Proyek',
-            viewExp: en ? 'Internship' : 'Lihat Magang',
-            viewCsr: en ? 'View Archive' : 'Lihat Arsip',
+            colRelated: en ? 'Attachments' : 'Lampiran',
+            viewProject: en ? 'View Project' : 'Lihat Proyek',
+            viewExp: en ? 'View Internship' : 'Lihat Magang',
+            viewCsr: en ? 'View Docs' : 'Lihat Dokumentasi',
             completed: en ? 'Completed' : 'Lulus',
           },
           skills: {
@@ -2203,7 +2299,9 @@
                   '<p class="text-[11px] font-medium text-sky-700 dark:text-sky-400 truncate mt-0.5">' + esc(p.degree) + ' · IPB University</p>' +
                 '</div>' +
               '</button>' +
-              (isDrawer ? '<button type="button" data-close-drawer class="neu-btn rounded-xl p-2 text-slate-600 dark:text-slate-300">' + ic('x', 'w-4 h-4') + '</button>' : '') +
+              (isDrawer
+                ? '<button type="button" data-close-drawer aria-label="Close sidebar" class="neu-btn rounded-xl p-2 text-slate-600 dark:text-slate-300 shrink-0">' + ic('x', 'w-4 h-4') + '</button>'
+                : '<button type="button" data-toggle-desktop-sidebar title="' + (state.lang === 'en' ? 'Hide sidebar (Ctrl+B)' : 'Tutup sidebar (Ctrl+B)') + '" aria-label="' + (state.lang === 'en' ? 'Hide sidebar' : 'Tutup sidebar') + '" class="neu-btn rounded-xl p-1.5 text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 shrink-0">' + ic('panelLeftClose', 'w-4 h-4') + '</button>') +
             '</div>' +
 
             '<div class="ios-grouped-inset rounded-2xl p-3 mb-4">' +
@@ -2270,7 +2368,11 @@
       function renderSidebarAndMobile() {
         var p = getProfile(state.lang);
         var t = T().nav;
-        document.getElementById('desktop-sidebar').innerHTML = renderSidebarInner(false);
+        var deskEl = document.getElementById('desktop-sidebar');
+        deskEl.className = 'hidden lg:flex lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen ios-glass-sidebar z-30 overflow-hidden transition-[width,opacity] duration-300 ease-out ' +
+          (state.desktopSidebarOpen ? 'lg:w-[276px] opacity-100' : 'lg:w-0 opacity-0 pointer-events-none border-r-0');
+        deskEl.setAttribute('aria-hidden', state.desktopSidebarOpen ? 'false' : 'true');
+        deskEl.innerHTML = '<div class="w-[276px] h-full flex flex-col">' + renderSidebarInner(false) + '</div>';
 
         document.getElementById('mobile-header').innerHTML =
           '<div class="flex items-center gap-2 min-w-0">' +
@@ -2342,6 +2444,7 @@
         document.getElementById('global-header').innerHTML =
           '<div class="relative max-w-[1260px] mx-auto px-3 sm:px-6 lg:px-8 h-[48px] sm:h-[54px] flex items-center justify-between gap-2.5 sm:gap-3">' +
             '<div class="hidden md:flex items-center gap-2 text-[12px] text-slate-500 dark:text-slate-400 shrink-0">' +
+              '<button type="button" data-toggle-desktop-sidebar title="' + (state.desktopSidebarOpen ? (state.lang === 'en' ? 'Hide sidebar (Ctrl+B)' : 'Tutup sidebar (Ctrl+B)') : (state.lang === 'en' ? 'Show sidebar (Ctrl+B)' : 'Buka sidebar (Ctrl+B)')) + '" aria-expanded="' + (state.desktopSidebarOpen ? 'true' : 'false') + '" aria-label="' + (state.desktopSidebarOpen ? (state.lang === 'en' ? 'Hide sidebar' : 'Tutup sidebar') : (state.lang === 'en' ? 'Show sidebar' : 'Buka sidebar')) + '" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-[10px] neu-btn text-slate-700 dark:text-slate-200 hover:text-sky-700 dark:hover:text-sky-400 mr-1 shrink-0">' + ic(state.desktopSidebarOpen ? 'panelLeftClose' : 'panelLeftOpen', 'w-4 h-4') + '</button>' +
               '<span class="font-medium">' + esc(t.portal) + '</span>' +
               '<span>/</span>' +
               '<span class="font-semibold text-slate-800 dark:text-slate-100">' + esc(navLabel) + '</span>' +
@@ -3121,15 +3224,7 @@
           var btnPad = mobileMode ? 'min-h-[36px] px-3 py-1.5 text-[12px]' : 'px-3 py-1.5 text-[11px]';
           if (c.documents && c.documents.length) {
             var aKey = c.archiveKey || 'csr';
-            var hasPdf = c.documents.some(function (d) { return Boolean(d.src); });
-            var btnLabel = hasPdf
-              ? t.viewCsr
-              : (aKey === 'inst' || aKey === 'eko' || aKey === 'fis')
-                ? (state.lang === 'en' ? 'View Lab Docs' : 'Lihat Praktikum')
-                : (aKey === 'eng' || aKey === 'ekoling')
-                  ? (state.lang === 'en' ? 'View Docs' : 'Lihat Dokumentasi')
-                  : (state.lang === 'en' ? 'View Slides' : 'Lihat Slide');
-            btns.push('<button type="button" data-open-archive="' + esc(aKey) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">' + ic('fileText', 'w-3.5 h-3.5 shrink-0') + '<span>' + esc(btnLabel) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
+            btns.push('<button type="button" data-open-archive="' + esc(aKey) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">' + ic('fileText', 'w-3.5 h-3.5 shrink-0') + '<span>' + esc(t.viewCsr) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
           }
           if (c.linkedProjectId) {
             btns.push('<button type="button" data-open-project="' + esc(c.linkedProjectId) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap"><span>' + esc(t.viewProject) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
@@ -3234,7 +3329,7 @@
                       '<thead><tr>' +
                         '<th class="hidden sm:table-cell w-14 text-center !py-3.5 !px-3 text-[10.5px]">No.</th>' +
                         '<th class="!py-3.5 !px-4 sm:!px-5 text-[10.5px]">' + esc(t.colCourse) + '</th>' +
-                        '<th class="hidden sm:table-cell w-[1%] whitespace-nowrap text-right !py-3.5 !px-5 text-[10.5px]">' + (state.lang === 'en' ? 'Documentation & Work' : 'Dokumentasi & Karya') + '</th>' +
+                        '<th class="hidden sm:table-cell w-[1%] whitespace-nowrap text-right !py-3.5 !px-5 text-[10.5px]">' + esc(t.colRelated) + '</th>' +
                       '</tr></thead>' +
                       '<tbody class="divide-y divide-slate-200/65 dark:divide-white/[0.07]">' +
                         filteredCourses.map(function (c, idx) {
@@ -3634,7 +3729,8 @@
           var isEko = aKey === 'eko';
           var isFis = aKey === 'fis';
           var isEkoling = aKey === 'ekoling';
-          var docs = isKhl ? getKhlDocs(state.lang) : isInst ? getInstDocs(state.lang) : isEng ? getEngDocs(state.lang) : isEko ? getEkoDocs(state.lang) : isFis ? getFisDocs(state.lang) : isEkoling ? getEkolingDocs(state.lang) : getCsrDocs(state.lang);
+          var isKimia = aKey === 'kimia';
+          var docs = isKhl ? getKhlDocs(state.lang) : isInst ? getInstDocs(state.lang) : isEng ? getEngDocs(state.lang) : isEko ? getEkoDocs(state.lang) : isFis ? getFisDocs(state.lang) : isEkoling ? getEkolingDocs(state.lang) : isKimia ? getKimiaDocs(state.lang) : getCsrDocs(state.lang);
           var cur = docs[m.docIdx] || docs[0];
           var isEnA = state.lang === 'en';
           var badgeText = isKhl
@@ -3647,9 +3743,11 @@
                   ? (isEnA ? 'Physics Practicum' : 'Praktikum Fisika')
                   : isEkoling
                     ? (isEnA ? 'Environmental Economics' : 'Ekonomi Lingkungan')
-                    : isEng
-                      ? (isEnA ? 'English Language' : 'Bahasa Inggris')
-                      : (isEnA ? 'CSR Course Archive' : 'Arsip Karya CSR');
+                    : isKimia
+                      ? (isEnA ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan')
+                      : isEng
+                        ? (isEnA ? 'English Language' : 'Bahasa Inggris')
+                        : (isEnA ? 'CSR Course Archive' : 'Arsip Karya CSR');
           root.innerHTML =
             '<div class="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5">' +
               '<div data-close-modal class="modal-backdrop-enter fixed inset-0 bg-slate-950/65 backdrop-blur-md"></div>' +
@@ -3673,7 +3771,7 @@
                 (cur.snapshots.length
                   ? '<div class="space-y-2">' +
                       '<div class="flex items-center justify-between gap-2">' +
-                        '<p class="text-[11.5px] font-bold text-slate-700 dark:text-slate-200">' + (isKhl ? (isEnA ? 'Presentation Slides' : 'Slide Presentasi') : isInst ? (isEnA ? 'Lab Photos & Report' : 'Dokumentasi Praktikum & Laporan') : isEko ? (isEnA ? 'Ecology Practicum Photo' : 'Dokumentasi Praktikum Ekologi') : isFis ? (isEnA ? 'Physics Practicum Documentation' : 'Dokumentasi Praktikum Fisika') : isEkoling ? (isEnA ? 'Study Report & Slides' : 'Dokumentasi Laporan & Slide') : isEng ? (isEnA ? 'Class Photos & Slides' : 'Dokumentasi Kelas & Slide') : (isEnA ? 'Document Previews' : 'Cuplikan Dokumen')) + ' (' + cur.snapshots.length + ')</p>' +
+                        '<p class="text-[11.5px] font-bold text-slate-700 dark:text-slate-200">' + (isKhl ? (isEnA ? 'Presentation Slides' : 'Slide Presentasi') : isInst ? (isEnA ? 'Lab Photos & Report' : 'Dokumentasi Praktikum & Laporan') : isEko ? (isEnA ? 'Ecology Practicum Photo' : 'Dokumentasi Praktikum Ekologi') : isFis ? (isEnA ? 'Physics Practicum Documentation' : 'Dokumentasi Praktikum Fisika') : isEkoling ? (isEnA ? 'Study Report & Slides' : 'Dokumentasi Laporan & Slide') : isKimia ? (isEnA ? 'Basic Chemistry Practicum Documentation' : 'Dokumentasi Praktikum Kimia Dasar') : isEng ? (isEnA ? 'Class Photos & Slides' : 'Dokumentasi Kelas & Slide') : (isEnA ? 'Document Previews' : 'Cuplikan Dokumen')) + ' (' + cur.snapshots.length + ')</p>' +
                         '<span class="text-[11px] text-slate-500 dark:text-slate-400">' + (isEnA ? 'Click any image to view full resolution' : 'Klik gambar untuk melihat resolusi penuh') + '</span>' +
                       '</div>' +
                       '<div class="grid grid-cols-1 ' + (cur.snapshots.length === 1 ? 'sm:grid-cols-1 max-w-xl mx-auto' : cur.snapshots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') + ' gap-3">' +
@@ -3838,6 +3936,13 @@
         if (btn.hasAttribute('data-close-modal')) { closeModal(); return; }
         if (btn.hasAttribute('data-open-drawer')) { state.mobileDrawerOpen = true; renderSidebarAndMobile(); return; }
         if (btn.hasAttribute('data-close-drawer')) { state.mobileDrawerOpen = false; renderSidebarAndMobile(); return; }
+        if (btn.hasAttribute('data-toggle-desktop-sidebar')) {
+          state.desktopSidebarOpen = !state.desktopSidebarOpen;
+          try { localStorage.setItem('fabian-portfolio-sidebar', state.desktopSidebarOpen ? 'open' : 'closed'); } catch (e) {}
+          renderSidebarAndMobile();
+          renderGlobalHeader();
+          return;
+        }
         if (btn.hasAttribute('data-toggle-theme')) { toggleTheme(); return; }
         if (btn.hasAttribute('data-set-lang')) { setLang(btn.getAttribute('data-set-lang')); return; }
         if (btn.hasAttribute('data-open-cv')) { openCvModal(); return; }
@@ -4038,7 +4143,9 @@
                     ? getFisDocs(state.lang)
                     : state.modal.archiveKey === 'ekoling'
                       ? getEkolingDocs(state.lang)
-                      : getCsrDocs(state.lang);
+                      : state.modal.archiveKey === 'kimia'
+                        ? getKimiaDocs(state.lang)
+                        : getCsrDocs(state.lang);
           var activeDocItem = docsList[state.modal.docIdx] || docsList[0];
           var allSnaps = [];
           var startIndex = 0;
@@ -4065,7 +4172,9 @@
                         ? (state.lang === 'en' ? 'Physics' : 'Fisika')
                         : state.modal.archiveKey === 'ekoling'
                           ? (state.lang === 'en' ? 'Environmental Economics' : 'Ekonomi Lingkungan')
-                          : activeDocItem.title,
+                          : state.modal.archiveKey === 'kimia'
+                            ? (state.lang === 'en' ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan')
+                            : activeDocItem.title,
               photos: allSnaps,
               idx: startIndex,
             };
@@ -4212,6 +4321,14 @@
       });
 
       document.addEventListener('keydown', function (ev) {
+        if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'b') {
+          ev.preventDefault();
+          state.desktopSidebarOpen = !state.desktopSidebarOpen;
+          try { localStorage.setItem('fabian-portfolio-sidebar', state.desktopSidebarOpen ? 'open' : 'closed'); } catch (e) {}
+          renderSidebarAndMobile();
+          renderGlobalHeader();
+          return;
+        }
         var tag = (ev.target && ev.target.tagName || '').toLowerCase();
         var inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
