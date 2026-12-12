@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "PortfolioContent": {
+      "title": "PortfolioContent",
+      "description": "Localized public portfolio content document editable exclusively by the verified portfolio owner.",
+      "type": "object",
+      "properties": {
+        "locale": {
+          "type": "string",
+          "enum": ["id", "en"],
+          "minLength": 2,
+          "maxLength": 2,
+          "description": "Language locale identifier matching the document ID ('id' or 'en')."
+        },
+        "profile": {
+          "type": "object",
+          "description": "Owner public profile details (name, degree, role, university, GPA, bio, public contact links)."
+        },
+        "experiences": {
+          "type": "array",
+          "description": "Ordered list of work and internship experiences (max 40 entries)."
+        },
+        "projects": {
+          "type": "array",
+          "description": "Ordered list of technical projects and research works (max 40 entries)."
+        },
+        "organizations": {
+          "type": "array",
+          "description": "Campus and community organization records (max 15 entries)."
+        },
+        "certifications": {
+          "type": "array",
+          "description": "Professional certifications and competency units (max 25 entries)."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Competency matrix items with linked experience and project IDs (max 60 entries)."
+        },
+        "domainPillars": {
+          "type": "array",
+          "description": "Interactive expertise domain pillars displayed in the Overview map (max 8 entries)."
+        },
+        "careerMilestones": {
+          "type": "array",
+          "description": "Annual career timeline milestones displayed in the Overview tab (max 15 entries)."
+        },
+        "coursework": {
+          "type": "array",
+          "description": "Semester-grouped university coursework lists without grades, codes, or credits (max 12 semesters)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the verified owner who last modified the document."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the portfolio document was first stored."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest owner update."
+        }
+      },
+      "required": [
+        "locale",
+        "profile",
+        "experiences",
+        "projects",
+        "organizations",
+        "certifications",
+        "skills",
+        "domainPillars",
+        "careerMilestones",
+        "coursework",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio_content/{localeId}": {
+      "schema": {
+        "$ref": "#/entities/PortfolioContent"
+      },
+      "description": "Stores the localized portfolio content documents ('id' and 'en'). Publicly readable by exact document ID; writable and deletable exclusively by the verified portfolio owner."
+    }
+  }
+}

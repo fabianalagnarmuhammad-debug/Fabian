@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // =========================================================================
+    // Global Default-Deny Safety Net
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Strictly locks ALL write/delete operations to the verified portfolio owner
+    function isOwnerAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'fabianalagnarmuhammad@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidProfileMap(profile) {
+      return profile is map &&
+        profile.keys().hasAll([
+          'fullName',
+          'degree',
+          'headlineRole',
+          'university',
+          'gpa',
+          'graduationPeriod',
+          'phone',
+          'phoneHref',
+          'email',
+          'linkedinUrl',
+          'instagramHandle',
+          'instagramUrl',
+          'shortLocation',
+          'bio'
+        ]) &&
+        profile.keys().hasOnly([
+          'fullName',
+          'degree',
+          'headlineRole',
+          'university',
+          'gpa',
+          'graduationPeriod',
+          'phone',
+          'phoneHref',
+          'email',
+          'linkedinUrl',
+          'instagramHandle',
+          'instagramUrl',
+          'address',
+          'shortLocation',
+          'portraitUrl',
+          'cvPdfUrl',
+          'cvDownloadName',
+          'bio',
+          'languages'
+        ]) &&
+        profile.fullName is string && profile.fullName.size() >= 1 && profile.fullName.size() <= 160 &&
+        profile.degree is string && profile.degree.size() <= 60 &&
+        profile.headlineRole is string && profile.headlineRole.size() <= 200 &&
+        profile.university is string && profile.university.size() <= 200 &&
+        profile.gpa is string && profile.gpa.size() <= 40 &&
+        profile.graduationPeriod is string && profile.graduationPeriod.size() <= 60 &&
+        profile.phone is string && profile.phone.size() <= 60 &&
+        profile.phoneHref is string && profile.phoneHref.size() <= 80 &&
+        profile.email is string && profile.email.size() <= 160 &&
+        profile.linkedinUrl is string && profile.linkedinUrl.size() <= 300 &&
+        profile.instagramHandle is string && profile.instagramHandle.size() <= 80 &&
+        profile.instagramUrl is string && profile.instagramUrl.size() <= 300 &&
+        profile.shortLocation is string && profile.shortLocation.size() <= 160 &&
+        profile.bio is string && profile.bio.size() <= 1500 &&
+        (!('address' in profile) || (profile.address is string && profile.address.size() <= 300)) &&
+        (!('portraitUrl' in profile) || (profile.portraitUrl is string && profile.portraitUrl.size() <= 500)) &&
+        (!('cvPdfUrl' in profile) || (profile.cvPdfUrl is string && profile.cvPdfUrl.size() <= 500)) &&
+        (!('cvDownloadName' in profile) || (profile.cvDownloadName is string && profile.cvDownloadName.size() <= 160)) &&
+        (!('languages' in profile) || (profile.languages is list && profile.languages.size() <= 10 && (profile.languages.size() == 0 || profile.languages[0] is map)));
+    }
+
+    function isValidPortfolioContent(data, localeId) {
+      return data.keys().hasAll([
+          'locale',
+          'profile',
+          'experiences',
+          'projects',
+          'organizations',
+          'certifications',
+          'skills',
+          'domainPillars',
+          'careerMilestones',
+          'coursework',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'locale',
+          'profile',
+          'experiences',
+          'projects',
+          'organizations',
+          'certifications',
+          'skills',
+          'domainPillars',
+          'careerMilestones',
+          'coursework',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.locale is string &&
+        data.locale.size() == 2 &&
+        data.locale in ['id', 'en'] &&
+        data.locale == localeId &&
+        isValidProfileMap(data.profile) &&
+        data.experiences is list && data.experiences.size() <= 40 && (data.experiences.size() == 0 || data.experiences[0] is map) &&
+        data.projects is list && data.projects.size() <= 40 && (data.projects.size() == 0 || data.projects[0] is map) &&
+        data.organizations is list && data.organizations.size() <= 15 && (data.organizations.size() == 0 || data.organizations[0] is map) &&
+        data.certifications is list && data.certifications.size() <= 25 && (data.certifications.size() == 0 || data.certifications[0] is map) &&
+        data.skills is list && data.skills.size() <= 60 && (data.skills.size() == 0 || data.skills[0] is map) &&
+        data.domainPillars is list && data.domainPillars.size() <= 8 && (data.domainPillars.size() == 0 || data.domainPillars[0] is map) &&
+        data.careerMilestones is list && data.careerMilestones.size() <= 15 && (data.careerMilestones.size() == 0 || data.careerMilestones[0] is map) &&
+        data.coursework is list && data.coursework.size() <= 12 && (data.coursework.size() == 0 || data.coursework[0] is map) &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection: /portfolio_content/{localeId}
+    // =========================================================================
+    match /portfolio_content/{localeId} {
+      // Public visitors can read only exact localized portfolio documents ('id' or 'en')
+      allow get: if isValidId(localeId) && localeId in ['id', 'en'];
+
+      // Disallow collection enumeration / scraping
+      allow list: if false;
+
+      // Only the verified portfolio owner can create localized content
+      allow create: if isSignedIn() &&
+        isOwnerAdmin() &&
+        isValidId(localeId) &&
+        localeId in ['id', 'en'] &&
+        isValidPortfolioContent(incoming(), localeId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Only the verified portfolio owner can update non-immutable fields
+      allow update: if isSignedIn() &&
+        isValidPortfolioContent(incoming(), localeId) &&
+        isOwnerAdmin() &&
+        isValidId(localeId) &&
+        localeId in ['id', 'en'] &&
+        incoming().locale == existing().locale &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'profile',
+          'experiences',
+          'projects',
+          'organizations',
+          'certifications',
+          'skills',
+          'domainPillars',
+          'careerMilestones',
+          'coursework',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+
+      // Only the verified portfolio owner can delete (reset to defaults)
+      allow delete: if isOwnerAdmin() &&
+        isValidId(localeId) &&
+        localeId in ['id', 'en'];
+    }
+  }
+}

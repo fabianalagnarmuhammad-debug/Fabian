@@ -1,0 +1,6 @@
+{
+  "name": "Portofolio — Muhammad Fabian Alagnar, S.Tr.T.L.",
+  "description": "Portal portofolio interaktif Muhammad Fabian Alagnar (Teknik & Manajemen Lingkungan, IPB University) yang menampilkan riwayat kerja, proyek penelitian dan lapangan, sertifikasi K3, serta kompetensi teknis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

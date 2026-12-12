@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muhammad Fabian Alagnar, S.Tr.T.L. — Portofolio Teknik & Manajemen Lingkungan</title>
+    <meta
+      name="description"
+      content="Portal portofolio interaktif Muhammad Fabian Alagnar (Teknik & Manajemen Lingkungan, IPB University) yang menampilkan riwayat kerja, proyek lapangan & GIS, sertifikasi K3, serta kompetensi teknis."
+    />
+    <meta property="og:title" content="Muhammad Fabian Alagnar, S.Tr.T.L. — Portofolio Teknik & Manajemen Lingkungan" />
+    <meta
+      property="og:description"
+      content="Portal portofolio interaktif Muhammad Fabian Alagnar: HSE/K3, GIS, Operasional Water Treatment, Tata Lingkungan, proyek lapangan, dan sertifikasi LSP Vokasi IPB."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="ios-mesh-canvas text-slate-900 dark:text-slate-100 antialiased selection:bg-sky-500/20 selection:text-slate-950 dark:selection:text-sky-100 transition-colors duration-300">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fabian-portfolio-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
