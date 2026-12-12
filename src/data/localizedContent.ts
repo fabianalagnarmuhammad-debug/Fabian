@@ -556,20 +556,20 @@ const PROJECTS_EN: ProjectItem[] = [
     title: 'Health Safety Environment (HSE) Web Portal — Mayapada Hospital Kuningan',
     shortTitle: 'Mayapada Hospital HSE Web Portal',
     courseOrContext: 'HSE Internship · Mayapada Hospital Kuningan',
-    role: 'HSE Intern & Portal Developer',
+    role: 'HSE Intern · UI/UX & Portal Developer',
     domainLabel: 'HSE & Safety System',
     location: 'Kuningan, South Jakarta',
     fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
     summary:
-      'Developed Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.',
+      'UI/UX design and development of Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.',
     details: [
-      'Designed an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.',
-      'Built a K3 Incident Reporting module (workplace accidents, occupational illness, near misses) with a 4-stage PDCA investigation workflow, IGD/PLKK BPJSTK referral flow, and P2K3 statistics export.',
-      'Implemented a digital Fire Protection APAR Inspection Card with unit barcode tracking, monthly condition checklists, and dual light/dark mode support.',
+      'Designed intuitive information architecture and responsive UI/UX with light/dark mode support to streamline daily HSE monitoring workflows across desktop and field operations.',
+      'Built an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.',
+      'Implemented a K3 Incident Reporting module (4-stage PDCA workflow, IGD/PLKK BPJSTK referral, P2K3 statistics export) alongside a digital Fire Protection APAR Inspection Card with barcode tracking.',
     ],
     impact:
       'Digitized HSE compliance monitoring (OHS & Environment), P2K3 incident reporting, and fire protection inspections across Mayapada Hospital Kuningan.',
-    appliedSkills: ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'],
+    appliedSkills: ['UI/UX Design', 'K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'],
     evidencePhotos: [
       {
         ...PROJECTS[0].evidencePhotos![0],

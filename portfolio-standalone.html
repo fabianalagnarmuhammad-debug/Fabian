@@ -497,9 +497,33 @@
     .widget-lift-card { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
     .widget-lift-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.52); }
 
+    @keyframes counter-pop-settle {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.075); }
+      100% { transform: scale(1); }
+    }
+    @keyframes counter-bar-fill {
+      0% { transform: scaleX(0); opacity: 0.95; }
+      88% { transform: scaleX(1); opacity: 0.85; }
+      100% { transform: scaleX(1); opacity: 0.35; }
+    }
+    .counter-pop-settle {
+      display: inline-block;
+      transform-origin: left center;
+      animation: counter-pop-settle 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .counter-bar-fill {
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation-name: counter-bar-fill;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-fill-mode: forwards;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       .scroll-reveal { opacity: 1 !important; transform: none !important; }
+      .counter-bar-fill { transform: scaleX(1) !important; opacity: 0.35 !important; }
     }
 
     @media print {
@@ -937,19 +961,19 @@
             title: en ? 'Health Safety Environment (HSE) Web Portal — Mayapada Hospital Kuningan' : 'Portal Web Health Safety Environment (HSE) — Mayapada Hospital Kuningan',
             shortTitle: en ? 'Mayapada Hospital HSE Web Portal' : 'Portal Web HSE Mayapada Hospital',
             courseOrContext: en ? 'HSE Internship · Mayapada Hospital Kuningan' : 'Magang HSE · Mayapada Hospital Kuningan',
-            role: en ? 'HSE Intern & Portal Developer' : 'HSE Intern & Pengembang Portal',
+            role: en ? 'HSE Intern · UI/UX & Portal Developer' : 'HSE Intern · UI/UX & Pengembang Portal',
             domain: 'audit-sanitation',
             domainLabel: en ? 'HSE & Safety System' : 'Sistem HSE & K3',
             location: en ? 'Kuningan, South Jakarta' : 'Kuningan, Jakarta Selatan',
             year: '2026',
             fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
             featured: true,
-            summary: en ? 'Developed Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.' : 'Pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
+            summary: en ? 'UI/UX design and development of Mayapada Hospital Kuningan’s operational HSE web portal for OHS & environmental compliance tracking, incident reporting, and digital APAR inspections.' : 'Perancangan UI/UX dan pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
             details: en
-              ? ['Designed an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.', 'Built a K3 Incident Reporting module (workplace accidents, occupational illness, near misses) with a 4-stage PDCA investigation workflow, IGD/PLKK BPJSTK referral flow, and P2K3 statistics export.', 'Implemented a digital Fire Protection APAR Inspection Card with unit barcode tracking, monthly condition checklists, and dual light/dark mode support.']
-              : ['Merancang dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.', 'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) lengkap dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, serta export statistik P2K3.', 'Menyediakan modul Proteksi Kebakaran berupa Kartu Pemeriksaan APAR digital bulanan berbasis kode unit/barcode dengan dukungan tampilan mode terang dan gelap.'],
+              ? ['Designed intuitive information architecture and responsive UI/UX with light/dark mode support to streamline daily HSE monitoring workflows across desktop and field operations.', 'Built an integrated analytics dashboard tracking OHS compliance (APAR, Hydrant, K3 Boxes), environmental metrics (WWTP flow, SKL, hazardous/domestic waste), P2K3 Committee reminders, and unit verification queues.', 'Implemented a K3 Incident Reporting module (4-stage PDCA workflow, IGD/PLKK BPJSTK referral, P2K3 statistics export) alongside a digital Fire Protection APAR Inspection Card with barcode tracking.']
+              : ['Merancang arsitektur informasi serta antarmuka UI/UX yang intuitif, responsif, dan mendukung mode terang/gelap agar alur kerja operasional tim HSE mudah diakses.', 'Mengembangkan dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.', 'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, export statistik P2K3, serta Kartu Pemeriksaan APAR digital bulanan.'],
             impact: en ? 'Digitized HSE compliance monitoring (OHS & Environment), P2K3 incident reporting, and fire protection inspections across Mayapada Hospital Kuningan.' : 'Digitalisasi pencatatan, pemantauan kepatuhan HSE (K3 & Lingkungan), pelaporan insiden P2K3, dan inspeksi proteksi kebakaran di Mayapada Hospital Kuningan.',
-            appliedSkills: en ? ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'] : ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
+            appliedSkills: en ? ['UI/UX Design', 'K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Problem Solving'] : ['UI/UX Design', 'K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
             evidencePhotos: [
               { src: '/assets/aistudio/mhkn_hse_dashboard.png', caption: en ? 'Mayapada Hospital Kuningan HSE Portal Main Dashboard' : 'Dashboard Utama Portal HSE Mayapada Hospital Kuningan', locationDetail: en ? 'OHS & Environmental Compliance · Equipment Inspection · P2K3 Reminders' : 'Kepatuhan K3 & Lingkungan · Inspeksi Peralatan · Reminder Komite K3', coords: en ? 'Mayapada Hospital Kuningan · South Jakarta' : 'Mayapada Hospital Kuningan · Jakarta Selatan', altitude: en ? 'Analytics Dashboard' : 'Dashboard Analitik', date: '2026', isMap: true },
               { src: '/assets/aistudio/mhkn_hse_login.png', caption: en ? 'HSE Portal Welcome & Access Screen (MHKN)' : 'Halaman Beranda & Akses Masuk Portal HSE (MHKN)', locationDetail: en ? 'Occupational Health & Safety and Environmental Management Pillars' : 'Pilar Keselamatan & Kesehatan Kerja serta Pengelolaan Lingkungan', coords: en ? 'Jl. H.R. Rasuna Said Kav. C-17, South Jakarta' : 'Jl. H.R. Rasuna Said Kav. C-17, Jakarta Selatan', altitude: en ? 'Access Portal' : 'Portal Akses', date: '2026', isMap: true },
@@ -1720,6 +1744,215 @@
         ];
       }
 
+      function getTanahDocs(lang) {
+        var en = lang === 'en';
+        return [
+          {
+            id: 'tanah-sampling-kadar-air',
+            title: en ? 'Undisturbed Soil Sampling & Moisture Content Lab' : 'Praktikum Pengambilan Sampel Tanah Utuh & Kadar Air',
+            subtitle: en ? 'Field Ring Sampler & Moisture Data Table' : 'Ring Sampler Lapangan & Tabel Kadar Air',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'February 2023' : 'Februari 2023',
+            pages: 3,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230206-WA0043_1__dafca4b6.jpg', label: en ? 'Field Undisturbed Soil Sampling Using Ring Sampler' : 'Pengambilan Sampel Tanah Utuh dengan Ring Sampler di Lapangan', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230206-WA0049_098a9e1d.jpg', label: en ? 'Trimming & Preparing Undisturbed Soil Core in Ring Sampler' : 'Pemotongan & Pembersihan Sampel Tanah pada Ring Sampler', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel1_kadar_air.png', label: en ? 'Table 1. Soil Moisture Content Determination Results' : 'Tabel 1. Hasil Penetapan Kadar Air Tanah', pageRef: '' },
+            ],
+          },
+          {
+            id: 'tanah-ph-ec-kapur',
+            title: en ? 'Soil pH, Electrical Conductivity & Lime Requirement Lab (SMP Method)' : 'Praktikum pH Tanah, EC & Kebutuhan Kapur (Metode SMP)',
+            subtitle: en ? 'Lab Measurements, pH Table & Chapter III Report' : 'Pengujian Lab, Tabel pH & Laporan BAB 3',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'February 2023' : 'Februari 2023',
+            pages: 4,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230223-WA0034_fab01ad7.jpg', label: en ? 'Weighing 10 g Soil Sample on Analytical Balance' : 'Penimbangan 10 Gram Sampel Tanah di Neraca Analitik', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230223-WA0021_d60030d1.jpg', label: en ? 'Soil pH Measurement (Latosol · SMP Method) with pH Meter' : 'Pengukuran pH Tanah (Latosol · Metode SMP) dengan pH Meter', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel2_ph_tanah.png', label: en ? 'Table 2. Soil pH Determination Results (H₂O & KCl)' : 'Tabel 2. Hasil Penetapan pH Tanah (H₂O & KCl)', pageRef: '' },
+              { src: '/assets/aistudio/tanah_bab3_ec_ph_kapur.png', label: en ? 'Chapter III. EC, pH (SMP Method) & Lime Requirement Report' : 'BAB 3. Hasil & Pembahasan EC, pH (Metode SMP) & Kebutuhan Kapur', pageRef: '' },
+            ],
+          },
+          {
+            id: 'tanah-aldd-netralisasi',
+            title: en ? 'Exchangeable Aluminum (Al-dd) & Lime Neutralizing Value Lab' : 'Praktikum Penetapan Al-dd & Daya Netralisasi Kapur',
+            subtitle: en ? 'Heating, Titration & Data Tables' : 'Pemanasan, Titrasi Lab & Tabel Hasil',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'March 2023' : 'Maret 2023',
+            pages: 5,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230307-WA0058_d7c4a987.jpg', label: en ? 'Heating Lime Sample Solution (Lime Neutralizing Value)' : 'Pemanasan Larutan Sampel Kapur (Daya Netralisasi Kapur)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230307-WA0073_d1aa4e65.jpg', label: en ? 'Preparing & Filling Titration Burette in Soil Lab' : 'Persiapan & Pengisian Buret Titrasi di Laboratorium', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230307-WA0089_81fe0ed3.jpg', label: en ? 'Titration of Regosol Soil Sample' : 'Titrasi Sampel Tanah Regosol', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel3_al_dd.png', label: en ? 'Table 3. Exchangeable Aluminum (Al-dd) Results' : 'Tabel 3. Hasil Penetapan Al-dd Tanah', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel4_netralisasi_kapur.png', label: en ? 'Table 4. Lime Neutralizing Value Results' : 'Tabel 4. Hasil Pengujian Daya Netralisasi Kapur', pageRef: '' },
+            ],
+          },
+          {
+            id: 'tanah-corganik-pbray-nitrat',
+            title: en ? 'Soil Organic Carbon, P-Bray & Nitrate Determination Lab' : 'Praktikum Penetapan C-Organik, P-Bray & Nitrat Tanah',
+            subtitle: en ? 'Lab Assays & Processed Result Tables' : 'Pengujian Lab & Tabel Data Pengolahan',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'April 2023' : 'April 2023',
+            pages: 5,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230403-WA0073_ab67b77b.jpg', label: en ? 'Pipetting Reagent Solution for Grumusol Soil Sample' : 'Pemipetan Larutan Pereaksi pada Sampel Tanah Grumusol', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230403-WA0085_b2fe024b.jpg', label: en ? 'Organic Carbon Determination on Regosol & Grumusol Samples' : 'Penetapan C-Organik Sampel Regosol & Grumusol', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel5_c_organik.png', label: en ? 'Table 5. Soil Organic Carbon & Organic Matter Results' : 'Tabel 5. Hasil Penetapan C-Organik & Bahan Organik', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel6_p_bray.png', label: en ? 'Table 6. Available Phosphorus (P-Bray) Determination Results' : 'Tabel 6. Hasil Penetapan P-Bray dalam Tanah', pageRef: '' },
+              { src: '/assets/aistudio/tanah_tabel7_nitrat.png', label: en ? 'Table 7. Soil Nitrate Determination Results' : 'Tabel 7. Hasil Penetapan Nitrat Tanah', pageRef: '' },
+            ],
+          },
+          {
+            id: 'tanah-dokumentasi-kelas',
+            title: en ? 'Soil Science Lab Class Documentation' : 'Dokumentasi Kelas Praktikum Ilmu Tanah',
+            subtitle: en ? 'IPB Soil Science Laboratory' : 'Laboratorium Ilmu Tanah IPB',
+            category: en ? 'Documentation' : 'Dokumentasi',
+            date: en ? 'March 2023' : 'Maret 2023',
+            pages: 1,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230330-WA0018_622dfae4.jpg', label: en ? 'IPB Soil Science Laboratory Practicum Group Photo' : 'Foto Bersama Praktikum Laboratorium Ilmu Tanah IPB', pageRef: '' },
+            ],
+          },
+        ];
+      }
+
+      function getMikroDocs(lang) {
+        var en = lang === 'en';
+        return [
+          {
+            id: 'mikro-haemocytometer',
+            title: en ? 'Microbial Cell Counting Lab (Haemocytometer)' : 'Praktikum Perhitungan Sel Mikroba (Haemocytometer)',
+            subtitle: en ? 'Neubauer Counting Chamber Microscopy' : 'Pengamatan Mikroskopis Bilik Hitung Neubauer',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'February 2023' : 'Februari 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230213-WA0013_1__2c44b99c.jpg', label: en ? 'Haemocytometer Counting Chamber Grid Under Microscope' : 'Pengamatan Kotak Hitung Haemocytometer di Mikroskop', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230213-WA0015_1__6bcc21ed.jpg', label: en ? 'Microbial Cell Count on Haemocytometer Grid' : 'Perhitungan Jumlah Sel Mikroba pada Bilik Hitung Haemocytometer', pageRef: '' },
+            ],
+          },
+          {
+            id: 'mikro-kapang',
+            title: en ? 'Microscopic Observation of Molds & Fungi Lab' : 'Praktikum Pengamatan Mikroskopis Kapang',
+            subtitle: en ? 'Hyphae, Sporangia & Mycelium Morphology' : 'Morfologi Hifa, Sporangium & Miselium',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'April 2023' : 'April 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230403-WA0106_1__fc353c1f.jpg', label: en ? 'Microscopic View of Mold Hyphae & Sporangia' : 'Pengamatan Mikroskopis Hifa & Sporangium Kapang', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230403-WA0103_554c8945.jpg', label: en ? 'Microscopic View of Mold Colony & Mycelium Structure' : 'Pengamatan Mikroskopis Koloni & Miselium Kapang', pageRef: '' },
+            ],
+          },
+          {
+            id: 'mikro-proteolitik-lipolitik',
+            title: en ? 'Proteolytic & Lipolytic Bacterial Activity Assay Lab' : 'Praktikum Uji Aktivitas Bakteri Proteolitik & Lipolitik',
+            subtitle: en ? 'Petri Dish Agar Plate Assays (U1 & U2)' : 'Pengujian Media Agar Cawan Petri (U1 & U2)',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230515-WA0028_2b52ba49.jpg', label: en ? 'Proteolytic Bacterial Activity Assay on Agar Plate (U2)' : 'Uji Aktivitas Bakteri Proteolitik pada Cawan Petri (U2)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230515-WA0029_1120402c.jpg', label: en ? 'Lipolytic Bacterial Activity Assay on Agar Plate (U1)' : 'Uji Aktivitas Bakteri Lipolitik pada Cawan Petri (U1)', pageRef: '' },
+            ],
+          },
+          {
+            id: 'mikro-mpn',
+            title: en ? 'Coliform MPN (Most Probable Number) Test Lab' : 'Praktikum Uji MPN (Most Probable Number) Coliform',
+            subtitle: en ? 'Durham Tube Gas Formation & MPN Reference Table' : 'Pengamatan Tabung Durham & Tabel Nilai MPN',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 2,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230526-WA0043_d3820419.jpg', label: en ? 'Gas Formation Observation in Durham Tube (MPN Assay)' : 'Pengamatan Pembentukan Gas pada Tabung Durham (Uji MPN)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230526-WA0050_8baae9fc.jpg', label: en ? 'Reference MPN Index Table per 100 ml (5-Tube Series)' : 'Lampiran Tabel Nilai MPN per 100 ml (Lima Seri Tabung)', pageRef: '' },
+            ],
+          },
+        ];
+      }
+
+      function getIlmulDocs(lang) {
+        var en = lang === 'en';
+        return [
+          {
+            id: 'ilmul-pengomposan',
+            title: en ? 'Composting & Soil Media Monitoring Lab' : 'Praktikum Pengomposan & Pemantauan Media Tanah',
+            subtitle: en ? 'Field Composting Plot & Digital Soil Meter' : 'Plot Pengomposan Lapangan & Soil Meter Digital',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'March 2023' : 'Maret 2023',
+            pages: 3,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230309-WA0013_8882d215.jpg', label: en ? 'Outdoor Composting Plot & Organic Matter Mixing' : 'Plot Pengomposan & Pencampuran Bahan Organik di Lapangan', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230309-WA0014_7cc3c54a.jpg', label: en ? 'Soil/Compost Temperature & Moisture Reading with Digital Soil Meter (29°C)' : 'Pengukuran Suhu & Kelembaban Media dengan Soil Meter Digital (29°C)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230328-WA0013_fb250efe.jpg', label: en ? 'Team Field Observation & Compost Media Monitoring' : 'Pengamatan & Pengolahan Media Pengomposan Bersama Kelompok', pageRef: '' },
+            ],
+          },
+          {
+            id: 'ilmul-tanaman-polybag',
+            title: en ? 'Test Plant Response Observation Lab (Polybag)' : 'Praktikum Pengamatan Respon Tanaman Uji (Polybag)',
+            subtitle: en ? 'Seedling Growth Monitoring in Soil Media' : 'Pemantauan Pertumbuhan Bibit pada Media Tanam',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'April 2023' : 'April 2023',
+            pages: 1,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230427-WA0005_ef3e9e1b.jpg', label: en ? 'Growth & Stress Response Observation of Test Seedlings in Polybag' : 'Pengamatan Pertumbuhan & Respon Tanaman Uji pada Media Polybag', pageRef: '' },
+            ],
+          },
+          {
+            id: 'ilmul-kualitas-air',
+            title: en ? 'Field Water Quality, Microscopy & Lab Titration' : 'Praktikum Kualitas Air Lapangan, Mikroskopis & Titrasi Lab',
+            subtitle: en ? 'Temperature, Universal pH Strip, Microscopy & Titration' : 'Suhu, pH Indikator, Pengamatan Mikroskopis & Titrasi',
+            category: en ? 'Lab Work' : 'Praktikum',
+            date: en ? 'May 2023' : 'Mei 2023',
+            pages: 5,
+            src: '',
+            summary: '',
+            highlights: [],
+            snapshots: [
+              { src: '/assets/aistudio/IMG-20230504-WA0004_288463b4.jpg', label: en ? 'In-Situ Stream Water Temperature Measurement Using Thermometer' : 'Pengukuran Suhu Air Saluran di Lapangan dengan Termometer', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230504-WA0005_c1fb2dc1.jpg', label: en ? 'Field Water pH Measurement Using Universal Indicator Strip (pH 7)' : 'Pengukuran pH Air di Lapangan dengan Kertas Indikator Universal (pH 7)', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230504-WA0027_4d708ea4.jpg', label: en ? 'Microscopic Observation of Suspended Particles in Water Sample' : 'Pengamatan Mikroskopis Partikel pada Sampel Air Saluran', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230504-WA0025_f272b1c0.jpg', label: en ? 'Microscopic Observation of Microorganisms & Plankton in Water Sample' : 'Pengamatan Mikroskopis Mikroorganisme & Plankton Sampel Air', pageRef: '' },
+              { src: '/assets/aistudio/IMG-20230512-WA0009_d575d450.jpg', label: en ? 'Water Sample Titration Assay in Laboratory' : 'Pengujian Titrasi Sampel Air di Laboratorium', pageRef: '' },
+            ],
+          },
+        ];
+      }
+
       function getCoursework(lang) {
         var en = lang === 'en';
         var csrDocs = getCsrDocs(lang);
@@ -1730,6 +1963,9 @@
         var fisDocs = getFisDocs(lang);
         var ekolingDocs = getEkolingDocs(lang);
         var kimiaDocs = getKimiaDocs(lang);
+        var tanahDocs = getTanahDocs(lang);
+        var mikroDocs = getMikroDocs(lang);
+        var ilmulDocs = getIlmulDocs(lang);
         return [
           {
             semester: 1, termLabel: en ? '2022/2023 Odd' : '2022/2023 Ganjil',
@@ -1752,9 +1988,9 @@
               { code: 'LNK1109', name: en ? 'Environmental Economics' : 'Ekonomi Lingkungan', sks: 2, archiveKey: 'ekoling', documents: ekolingDocs, focus: en ? 'SMK Wikrama air quality & Bogor Zoological Museum studies.' : 'Kajian kualitas udara SMK Wikrama & manfaat Museum Zoologi Bogor.' },
               { code: 'SVI1108', name: en ? 'Civic Education' : 'Pendidikan Kewarganegaraan', sks: 2 },
               { code: 'LNK1106', name: en ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan', sks: 3, archiveKey: 'kimia', documents: kimiaDocs, focus: en ? 'Water chemistry labs (pH, EC, TS/TSS/TDS, turbidity, Fe, nitrite–nitrate–ammonia).' : 'Praktikum parameter air (pH, DHL, TS/TSS/TDS, kekeruhan, Fe, nitrit–nitrat–amoniak).' },
-              { code: 'LNK1107', name: en ? 'Soil Science' : 'Ilmu Tanah', sks: 3 },
-              { code: 'LNK1108', name: en ? 'Environmental Microbiology' : 'Mikrobiologi Lingkungan', sks: 3 },
-              { code: 'LNK1110', name: en ? 'Environmental Science' : 'Ilmu Lingkungan', sks: 3 },
+              { code: 'LNK1107', name: en ? 'Soil Science' : 'Ilmu Tanah', sks: 3, archiveKey: 'tanah', documents: tanahDocs, focus: en ? 'Soil sampling, moisture, pH/EC/lime, exchangeable Al, organic C, P-Bray & nitrate labs.' : 'Praktikum sampel tanah utuh, kadar air, pH/EC/kapur, Al-dd, C-organik, P-Bray & nitrat.' },
+              { code: 'LNK1108', name: en ? 'Environmental Microbiology' : 'Mikrobiologi Lingkungan', sks: 3, archiveKey: 'mikro', documents: mikroDocs, focus: en ? 'Haemocytometer cell count, mold microscopy, proteolytic/lipolytic assays & MPN coliform test.' : 'Praktikum perhitungan sel haemocytometer, pengamatan kapang, uji proteolitik/lipolitik & uji MPN.' },
+              { code: 'LNK1110', name: en ? 'Environmental Science' : 'Ilmu Lingkungan', sks: 3, archiveKey: 'ilmul', documents: ilmulDocs, focus: en ? 'Composting & soil meter monitoring, polybag plant bioassay, field water quality, microscopy & titration.' : 'Praktikum pengomposan & soil meter, uji tanaman polybag, kualitas air lapangan, mikroskopis & titrasi.' },
               { code: 'LNK1111', name: en ? 'Environmental Engineering Drawing' : 'Gambar Teknik Lingkungan', sks: 3 },
             ],
           },
@@ -1834,6 +2070,7 @@
         lang: savedLang,
         isDark: document.documentElement.classList.contains('dark'),
         activeTab: 'overview',
+        overviewCountedOnce: false,
         isTransitioning: false,
         activeMilestoneIdx: 3,
         activePillarId: 'hse',
@@ -2185,41 +2422,67 @@
       function runCountUps() {
         var nodes = document.querySelectorAll('[data-count-target]');
         if (!nodes.length) return;
+        var shouldSkip = state.overviewCountedOnce || prefersReducedMotion;
+        var maxFinishMs = 0;
+
+        function formatVal(val, dec, suffix) {
+          var rounded = dec > 0 ? Number(val.toFixed(dec)) : Math.round(val);
+          return (dec > 0 ? rounded.toFixed(dec) : rounded.toLocaleString('en-US')) + suffix;
+        }
+
         function animateNode(el) {
           if (el.dataset.counted === '1') return;
           el.dataset.counted = '1';
           var target = parseFloat(el.dataset.countTarget || '0');
           var dec = parseInt(el.dataset.countDec || '0', 10);
           var suffix = el.dataset.countSuffix || '';
-          if (prefersReducedMotion) {
-            el.textContent = (dec > 0 ? target.toFixed(dec) : String(Math.round(target))) + suffix;
+          var delay = parseInt(el.dataset.countDelay || '0', 10);
+          var duration = parseInt(el.dataset.countDuration || '1400', 10);
+
+          if (shouldSkip) {
+            el.textContent = formatVal(target, dec, suffix);
             return;
           }
-          var duration = 1100;
-          var start = performance.now();
-          function step(now) {
-            var p = Math.min(1, (now - start) / duration);
-            var eased = 1 - Math.pow(1 - p, 3);
-            var cur = target * eased;
-            el.textContent = (dec > 0 ? cur.toFixed(dec) : String(Math.round(cur))) + suffix;
-            if (p < 1) requestAnimationFrame(step);
-            else el.textContent = (dec > 0 ? target.toFixed(dec) : String(Math.round(target))) + suffix;
+
+          if (delay + duration > maxFinishMs) maxFinishMs = delay + duration;
+          el.textContent = formatVal(0, dec, suffix);
+          var isSmallInt = dec === 0 && target > 0 && target <= 12;
+
+          function begin() {
+            el.classList.add('text-sky-700', 'dark:text-sky-300');
+            var start = performance.now();
+            function step(now) {
+              var p = Math.min(1, (now - start) / duration);
+              if (p >= 1) {
+                el.textContent = formatVal(target, dec, suffix);
+                el.classList.remove('text-sky-700', 'dark:text-sky-300');
+                el.classList.add('counter-pop-settle');
+                return;
+              }
+              if (isSmallInt) {
+                var easedSmall = 1 - Math.pow(1 - p, 2);
+                var nextVal = p < 0.94 ? Math.floor(target * easedSmall) : target;
+                el.textContent = formatVal(nextVal, dec, suffix);
+              } else {
+                var eased = 1 - Math.pow(1 - p, 4);
+                el.textContent = formatVal(target * eased, dec, suffix);
+              }
+              requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
           }
-          requestAnimationFrame(step);
+
+          if (delay > 0) setTimeout(begin, delay);
+          else begin();
         }
 
-        if (typeof IntersectionObserver !== 'undefined' && !prefersReducedMotion) {
-          var obs = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                animateNode(entry.target);
-                obs.unobserve(entry.target);
-              }
-            });
-          }, { threshold: 0.18 });
-          nodes.forEach(function (el) { obs.observe(el); });
+        nodes.forEach(animateNode);
+        if (!shouldSkip && maxFinishMs > 0) {
+          setTimeout(function () {
+            state.overviewCountedOnce = true;
+          }, maxFinishMs + 120);
         } else {
-          nodes.forEach(animateNode);
+          state.overviewCountedOnce = true;
         }
       }
 
@@ -2568,15 +2831,52 @@
         var mayapadaLogo = state.isDark ? ASSETS.logos.mayapadaDark : ASSETS.logos.mayapada;
         var isEn = state.lang === 'en';
 
-        function kpiTile(k, delay) {
+        var shouldAnimate = !state.overviewCountedOnce && !prefersReducedMotion;
+        var cwList = getCoursework(state.lang);
+        var totalCourses = 0;
+        var totalSks = 0;
+        var totalEvidence = 0;
+        cwList.forEach(function (sem) {
+          sem.courses.forEach(function (c) {
+            totalCourses += 1;
+            totalSks += c.sks || 0;
+            (c.documents || []).forEach(function (d) {
+              totalEvidence += (d.snapshots || []).length;
+            });
+          });
+        });
+        getExperiences(state.lang).forEach(function (e) { totalEvidence += (e.photos || []).length; });
+        getProjects(state.lang).forEach(function (pr) { totalEvidence += (pr.evidencePhotos || []).length; });
+        getOrganizations(state.lang).forEach(function (o) {
+          (o.programs || []).forEach(function (pg) { totalEvidence += (pg.photos || []).length; });
+        });
+        var totalSkills = getSkills(state.lang).length;
+
+        function kpiTile(k, idx) {
+          var cardDelay = 40 + idx * 80;
+          var countDelay = 200 + idx * 140;
+          var countDur = k.dec ? 1650 : 1350;
+          var initTxt = shouldAnimate
+            ? (k.dec ? (0).toFixed(k.dec) : '0') + esc(k.suffix)
+            : (k.dec ? k.num.toFixed(k.dec) : k.num) + esc(k.suffix);
           return (
-            '<button type="button" data-nav="' + k.tab + '" class="neu-tile stagger-card active:scale-[0.98] rounded-2xl p-3.5 text-left w-full" style="animation-delay:' + delay + 'ms">' +
+            '<button type="button" data-nav="' + k.tab + '" class="neu-tile stagger-card relative overflow-hidden active:scale-[0.98] rounded-2xl p-3.5 text-left w-full" style="animation-delay:' + cardDelay + 'ms">' +
               '<p class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">' + esc(k.label) + '</p>' +
-              '<p class="mt-1 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums" data-count-target="' + k.num + '" data-count-dec="' + k.dec + '" data-count-suffix="' + esc(k.suffix) + '">' + (k.dec ? k.num.toFixed(k.dec) : k.num) + esc(k.suffix) + '</p>' +
+              '<p class="mt-1 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums" data-count-target="' + k.num + '" data-count-dec="' + k.dec + '" data-count-suffix="' + esc(k.suffix) + '" data-count-delay="' + countDelay + '" data-count-duration="' + countDur + '">' + initTxt + '</p>' +
               '<p class="mt-1 text-[11px] text-slate-600 dark:text-slate-300 leading-snug line-clamp-1">' + esc(k.sub) + '</p>' +
+              (shouldAnimate
+                ? '<span aria-hidden="true" class="counter-bar-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-gradient-to-r from-sky-500/80 via-cyan-400/75 to-sky-600/70" style="animation-delay:' + countDelay + 'ms;animation-duration:' + countDur + 'ms"></span>'
+                : '') +
             '</button>'
           );
         }
+
+        var metricStripItems = [
+          { num: totalCourses, suffix: '', label: isEn ? 'Courses Completed' : 'Mata Kuliah Ditempuh', sub: totalSks + ' SKS · ' + cwList.length + ' Semester', icon: 'bookOpen', attr: 'data-nav="education"' },
+          { num: totalSkills, suffix: '', label: isEn ? 'Mapped Competencies' : 'Keahlian Terpetakan', sub: isEn ? 'Software, Env. & Soft Skills' : 'Software, Lingkungan & Soft Skill', icon: 'layers', attr: 'data-nav="skills"' },
+          { num: totalEvidence, suffix: '+', label: isEn ? 'Field & Lab Records' : 'Dokumentasi & Bukti', sub: isEn ? 'Photos, Labs & Course Archives' : 'Foto Lapangan, Lab & Arsip', icon: 'camera', attr: 'data-open-gallery="all"' },
+          { num: pillars.length, suffix: '', label: isEn ? 'Core Domain Pillars' : 'Pilar Keahlian Utama', sub: 'HSE · Air · GIS · AMDAL', icon: 'compass', attr: 'data-nav="projects"' },
+        ];
 
         return (
           '<div class="view-enter space-y-6">' +
@@ -2613,8 +2913,8 @@
               // Responsive Portrait + Flanking KPI Grid
               '<div class="relative z-10 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">' +
                 '<div class="order-2 lg:order-1 lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3">' +
-                  kpiTile(t.kpis[0], 40) +
-                  kpiTile(t.kpis[1], 120) +
+                  kpiTile(t.kpis[0], 0) +
+                  kpiTile(t.kpis[1], 1) +
                 '</div>' +
 
                 '<div class="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center relative">' +
@@ -2649,10 +2949,32 @@
                 '</div>' +
 
                 '<div class="order-3 lg:col-span-3 grid grid-cols-2 lg:grid-cols-1 gap-3">' +
-                  kpiTile(t.kpis[2], 200) +
-                  kpiTile(t.kpis[3], 280) +
+                  kpiTile(t.kpis[2], 2) +
+                  kpiTile(t.kpis[3], 3) +
                 '</div>' +
               '</div>' +
+            '</section>' +
+
+            // Compact Live-Computed Portfolio Metrics Strip
+            '<section class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+              metricStripItems.map(function (st, idx) {
+                var cDelay = 340 + idx * 120;
+                var cDur = st.num > 20 ? 1550 : 1250;
+                var initTxt = shouldAnimate ? ('0' + esc(st.suffix)) : (st.num + esc(st.suffix));
+                return (
+                  '<button type="button" ' + st.attr + ' class="ios-glass relative overflow-hidden active:scale-[0.98] rounded-2xl px-3.5 py-3 sm:px-4 sm:py-3.5 text-left transition-all hover:border-sky-400/55">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                      '<p class="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums" data-count-target="' + st.num + '" data-count-dec="0" data-count-suffix="' + esc(st.suffix) + '" data-count-delay="' + cDelay + '" data-count-duration="' + cDur + '">' + initTxt + '</p>' +
+                      '<span class="w-7 h-7 rounded-xl ios-grouped-inset flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">' + ic(st.icon, 'w-3.5 h-3.5') + '</span>' +
+                    '</div>' +
+                    '<p class="mt-1.5 text-[11.5px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug truncate">' + esc(st.label) + '</p>' +
+                    '<p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">' + esc(st.sub) + '</p>' +
+                    (shouldAnimate
+                      ? '<span aria-hidden="true" class="counter-bar-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-sky-500/75 via-cyan-400/70 to-teal-500/65" style="animation-delay:' + cDelay + 'ms;animation-duration:' + cDur + 'ms"></span>'
+                      : '') +
+                  '</button>'
+                );
+              }).join('') +
             '</section>' +
 
             // 4-Pillar Domain Map + 2023-2026 Timeline
@@ -3224,7 +3546,7 @@
           var btnPad = mobileMode ? 'min-h-[36px] px-3 py-1.5 text-[12px]' : 'px-3 py-1.5 text-[11px]';
           if (c.documents && c.documents.length) {
             var aKey = c.archiveKey || 'csr';
-            btns.push('<button type="button" data-open-archive="' + esc(aKey) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">' + ic('fileText', 'w-3.5 h-3.5 shrink-0') + '<span>' + esc(t.viewCsr) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
+            btns.push('<button type="button" data-open-archive="' + esc(aKey) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap"><span>' + esc(t.viewCsr) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
           }
           if (c.linkedProjectId) {
             btns.push('<button type="button" data-open-project="' + esc(c.linkedProjectId) + '" class="neu-btn active:scale-[0.97] inline-flex items-center justify-center gap-1 rounded-xl ' + btnPad + ' font-semibold text-sky-700 dark:text-sky-300 whitespace-nowrap"><span>' + esc(t.viewProject) + '</span>' + ic('arrowUpRight', 'w-3 h-3 shrink-0') + '</button>');
@@ -3730,7 +4052,10 @@
           var isFis = aKey === 'fis';
           var isEkoling = aKey === 'ekoling';
           var isKimia = aKey === 'kimia';
-          var docs = isKhl ? getKhlDocs(state.lang) : isInst ? getInstDocs(state.lang) : isEng ? getEngDocs(state.lang) : isEko ? getEkoDocs(state.lang) : isFis ? getFisDocs(state.lang) : isEkoling ? getEkolingDocs(state.lang) : isKimia ? getKimiaDocs(state.lang) : getCsrDocs(state.lang);
+          var isTanah = aKey === 'tanah';
+          var isMikro = aKey === 'mikro';
+          var isIlmul = aKey === 'ilmul';
+          var docs = isKhl ? getKhlDocs(state.lang) : isInst ? getInstDocs(state.lang) : isEng ? getEngDocs(state.lang) : isEko ? getEkoDocs(state.lang) : isFis ? getFisDocs(state.lang) : isEkoling ? getEkolingDocs(state.lang) : isKimia ? getKimiaDocs(state.lang) : isTanah ? getTanahDocs(state.lang) : isMikro ? getMikroDocs(state.lang) : isIlmul ? getIlmulDocs(state.lang) : getCsrDocs(state.lang);
           var cur = docs[m.docIdx] || docs[0];
           var isEnA = state.lang === 'en';
           var badgeText = isKhl
@@ -3745,9 +4070,15 @@
                     ? (isEnA ? 'Environmental Economics' : 'Ekonomi Lingkungan')
                     : isKimia
                       ? (isEnA ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan')
-                      : isEng
-                        ? (isEnA ? 'English Language' : 'Bahasa Inggris')
-                        : (isEnA ? 'CSR Course Archive' : 'Arsip Karya CSR');
+                      : isTanah
+                        ? (isEnA ? 'Soil Science Practicum' : 'Praktikum Ilmu Tanah')
+                        : isMikro
+                          ? (isEnA ? 'Microbiology Practicum' : 'Praktikum Mikrobiologi')
+                          : isIlmul
+                            ? (isEnA ? 'Environmental Science Practicum' : 'Praktikum Ilmu Lingkungan')
+                            : isEng
+                              ? (isEnA ? 'English Language' : 'Bahasa Inggris')
+                              : (isEnA ? 'CSR Course Archive' : 'Arsip Karya CSR');
           root.innerHTML =
             '<div class="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5">' +
               '<div data-close-modal class="modal-backdrop-enter fixed inset-0 bg-slate-950/65 backdrop-blur-md"></div>' +
@@ -3771,14 +4102,14 @@
                 (cur.snapshots.length
                   ? '<div class="space-y-2">' +
                       '<div class="flex items-center justify-between gap-2">' +
-                        '<p class="text-[11.5px] font-bold text-slate-700 dark:text-slate-200">' + (isKhl ? (isEnA ? 'Presentation Slides' : 'Slide Presentasi') : isInst ? (isEnA ? 'Lab Photos & Report' : 'Dokumentasi Praktikum & Laporan') : isEko ? (isEnA ? 'Ecology Practicum Photo' : 'Dokumentasi Praktikum Ekologi') : isFis ? (isEnA ? 'Physics Practicum Documentation' : 'Dokumentasi Praktikum Fisika') : isEkoling ? (isEnA ? 'Study Report & Slides' : 'Dokumentasi Laporan & Slide') : isKimia ? (isEnA ? 'Basic Chemistry Practicum Documentation' : 'Dokumentasi Praktikum Kimia Dasar') : isEng ? (isEnA ? 'Class Photos & Slides' : 'Dokumentasi Kelas & Slide') : (isEnA ? 'Document Previews' : 'Cuplikan Dokumen')) + ' (' + cur.snapshots.length + ')</p>' +
+                        '<p class="text-[11.5px] font-bold text-slate-700 dark:text-slate-200">' + (isKhl ? (isEnA ? 'Presentation Slides' : 'Slide Presentasi') : isInst ? (isEnA ? 'Lab Photos & Report' : 'Dokumentasi Praktikum & Laporan') : isEko ? (isEnA ? 'Ecology Practicum Photo' : 'Dokumentasi Praktikum Ekologi') : isFis ? (isEnA ? 'Physics Practicum Documentation' : 'Dokumentasi Praktikum Fisika') : isEkoling ? (isEnA ? 'Study Report & Slides' : 'Dokumentasi Laporan & Slide') : isKimia ? (isEnA ? 'Basic Chemistry Practicum Documentation' : 'Dokumentasi Praktikum Kimia Dasar') : isTanah ? (isEnA ? 'Soil Science Practicum & Data Tables' : 'Dokumentasi Praktikum & Tabel Data') : isMikro ? (isEnA ? 'Microbiology Practicum Documentation' : 'Dokumentasi Praktikum Mikrobiologi') : isIlmul ? (isEnA ? 'Environmental Science Practicum Documentation' : 'Dokumentasi Praktikum Ilmu Lingkungan') : isEng ? (isEnA ? 'Class Photos & Slides' : 'Dokumentasi Kelas & Slide') : (isEnA ? 'Document Previews' : 'Cuplikan Dokumen')) + ' (' + cur.snapshots.length + ')</p>' +
                         '<span class="text-[11px] text-slate-500 dark:text-slate-400">' + (isEnA ? 'Click any image to view full resolution' : 'Klik gambar untuk melihat resolusi penuh') + '</span>' +
                       '</div>' +
                       '<div class="grid grid-cols-1 ' + (cur.snapshots.length === 1 ? 'sm:grid-cols-1 max-w-xl mx-auto' : cur.snapshots.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') + ' gap-3">' +
                         cur.snapshots.map(function (sn, sIdx) {
                           return (
                             '<button type="button" data-open-archive-lb="' + sIdx + '" class="group text-left rounded-2xl overflow-hidden border border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-900 hover:border-sky-400/60 transition-all shadow-sm cursor-pointer">' +
-                              '<div class="' + ((isKhl || isEng) ? 'aspect-[16/9] bg-slate-950' : (isInst || isEko || isFis || isEkoling) ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950' : 'aspect-[16/10] bg-slate-100 dark:bg-slate-950') + ' overflow-hidden">' + imgTag(sn.src, sn.label, 'w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300') + '</div>' +
+                              '<div class="' + ((isKhl || isEng) ? 'aspect-[16/9] bg-slate-950' : (isInst || isEko || isFis || isEkoling || isKimia || isTanah || isMikro || isIlmul) ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950' : 'aspect-[16/10] bg-slate-100 dark:bg-slate-950') + ' overflow-hidden">' + imgTag(sn.src, sn.label, 'w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300') + '</div>' +
                               '<div class="px-3 py-2 text-[11.5px]">' +
                                 '<span class="font-semibold text-slate-800 dark:text-slate-100 leading-snug block">' + esc(sn.label) + '</span>' +
                               '</div>' +
@@ -4145,7 +4476,13 @@
                       ? getEkolingDocs(state.lang)
                       : state.modal.archiveKey === 'kimia'
                         ? getKimiaDocs(state.lang)
-                        : getCsrDocs(state.lang);
+                        : state.modal.archiveKey === 'tanah'
+                          ? getTanahDocs(state.lang)
+                          : state.modal.archiveKey === 'mikro'
+                            ? getMikroDocs(state.lang)
+                            : state.modal.archiveKey === 'ilmul'
+                              ? getIlmulDocs(state.lang)
+                              : getCsrDocs(state.lang);
           var activeDocItem = docsList[state.modal.docIdx] || docsList[0];
           var allSnaps = [];
           var startIndex = 0;
@@ -4174,7 +4511,13 @@
                           ? (state.lang === 'en' ? 'Environmental Economics' : 'Ekonomi Lingkungan')
                           : state.modal.archiveKey === 'kimia'
                             ? (state.lang === 'en' ? 'Basic Environmental Chemistry' : 'Kimia Dasar Lingkungan')
-                            : activeDocItem.title,
+                            : state.modal.archiveKey === 'tanah'
+                              ? (state.lang === 'en' ? 'Soil Science' : 'Ilmu Tanah')
+                              : state.modal.archiveKey === 'mikro'
+                                ? (state.lang === 'en' ? 'Environmental Microbiology' : 'Mikrobiologi Lingkungan')
+                                : state.modal.archiveKey === 'ilmul'
+                                  ? (state.lang === 'en' ? 'Environmental Science' : 'Ilmu Lingkungan')
+                                  : activeDocItem.title,
               photos: allSnaps,
               idx: startIndex,
             };

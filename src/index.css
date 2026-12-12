@@ -1149,3 +1149,59 @@ a:active svg.lucide {
     0 12px 28px -6px rgba(56, 189, 248, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
 }
+
+/* ==========================================================================
+   Overview Metric Counter Settle & Progress Sweep Animation
+   ========================================================================== */
+@keyframes counter-pop-settle {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.075);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes counter-bar-fill {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.95;
+  }
+  88% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+}
+
+.counter-pop-settle {
+  display: inline-block;
+  transform-origin: left center;
+  animation: counter-pop-settle 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.counter-bar-fill {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation-name: counter-bar-fill;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter-pop-settle {
+    animation: none !important;
+  }
+  .counter-bar-fill {
+    animation: none !important;
+    transform: scaleX(1) !important;
+    opacity: 0.35 !important;
+  }
+}
+

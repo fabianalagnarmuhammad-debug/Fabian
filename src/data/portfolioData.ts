@@ -584,7 +584,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Portal Web Health Safety Environment (HSE) — Mayapada Hospital Kuningan',
     shortTitle: 'Portal Web HSE Mayapada Hospital',
     courseOrContext: 'Magang HSE · Mayapada Hospital Kuningan',
-    role: 'HSE Intern & Pengembang Portal',
+    role: 'HSE Intern · UI/UX & Pengembang Portal',
     domain: 'audit-sanitation',
     domainLabel: 'Sistem HSE & K3',
     location: 'Kuningan, Jakarta Selatan',
@@ -592,15 +592,15 @@ export const PROJECTS: ProjectItem[] = [
     fundingAgency: 'Mayapada Hospital Kuningan (MHKN)',
     featured: true,
     summary:
-      'Pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
+      'Perancangan UI/UX dan pengembangan portal web operasional HSE Mayapada Hospital Kuningan untuk pemantauan kepatuhan K3 & lingkungan, pelaporan insiden, dan inspeksi APAR digital.',
     details: [
-      'Merancang dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.',
-      'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) lengkap dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, serta export statistik P2K3.',
-      'Menyediakan modul Proteksi Kebakaran berupa Kartu Pemeriksaan APAR digital bulanan berbasis kode unit/barcode dengan dukungan tampilan mode terang dan gelap.',
+      'Merancang arsitektur informasi serta antarmuka UI/UX yang intuitif, responsif, dan mendukung mode terang/gelap agar alur kerja operasional tim HSE mudah diakses.',
+      'Mengembangkan dashboard analitik terpadu untuk memantau kepatuhan pilar K3 (APAR, Hydrant, Box K3), indikator lingkungan (IPAL, SKL, limbah B3/domestik), reminder Komite K3, dan antrean verifikasi unit.',
+      'Membangun modul Pelaporan Insiden K3 (KAK, PAK, Near Miss & KTA) dengan alur 4 tahap investigasi PDCA, rujukan IGD/PLKK BPJSTK, export statistik P2K3, serta Kartu Pemeriksaan APAR digital bulanan.',
     ],
     impact:
       'Digitalisasi pencatatan, pemantauan kepatuhan HSE (K3 & Lingkungan), pelaporan insiden P2K3, dan inspeksi proteksi kebakaran di Mayapada Hospital Kuningan.',
-    appliedSkills: ['K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
+    appliedSkills: ['UI/UX Design', 'K3/HSE', 'Environmental Monitoring', 'Environmental Audit', 'Pemecahan Masalah'],
     visualMotif: 'audit',
     evidencePhotos: [
       {

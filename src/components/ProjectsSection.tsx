@@ -215,10 +215,10 @@ export function ProjectsSection({
       const agencyB = getProjectAgency(b);
 
       if (sortBy === 'year-desc') {
-        return yearB - yearA || a.title.localeCompare(b.title, lang);
+        return yearB - yearA || projects.indexOf(a) - projects.indexOf(b);
       }
       if (sortBy === 'year-asc') {
-        return yearA - yearB || a.title.localeCompare(b.title, lang);
+        return yearA - yearB || projects.indexOf(a) - projects.indexOf(b);
       }
       if (sortBy === 'agency-asc') {
         return agencyA.localeCompare(agencyB, lang) || yearB - yearA;

@@ -485,6 +485,9 @@ export function CourseDocumentsModal({
   const isEnglishCourse = /bahasa inggris|english/i.test(courseName);
   const isEcoEnvCourse = /ekonomi lingkungan|environmental economics/i.test(courseName);
   const isChemCourse = /kimia dasar|environmental chemistry/i.test(courseName);
+  const isSoilCourse = /ilmu tanah|soil science/i.test(courseName);
+  const isMicroCourse = /mikrobiologi|microbiology/i.test(courseName);
+  const isEnvSciCourse = /ilmu lingkungan|environmental science/i.test(courseName);
   const overviewHeading = isCsrCourse
     ? lang === 'en'
       ? 'CSR Field Survey, Questionnaire Design & Mining Sector Study'
@@ -497,7 +500,19 @@ export function CourseDocumentsModal({
         ? lang === 'en'
           ? 'Water Chemistry Labs: pH/EC/TS/TSS/TDS, Turbidity, Iron (Fe) & Nitrite–Nitrate–Ammonia'
           : 'Praktikum Parameter Air, Kekeruhan, Kadar Besi (Fe) & Nitrit–Nitrat–Amoniak'
-        : isInstCourse
+        : isSoilCourse
+          ? lang === 'en'
+            ? 'Soil Sampling, Moisture, pH/EC/Lime, Al-dd, Organic C, P-Bray & Nitrate Labs'
+            : 'Praktikum Sampel Tanah, Kadar Air, pH/EC/Kapur, Al-dd, C-Organik, P-Bray & Nitrat'
+          : isMicroCourse
+            ? lang === 'en'
+              ? 'Haemocytometer Cell Count, Mold Microscopy, Proteolytic/Lipolytic & MPN Coliform Labs'
+              : 'Praktikum Haemocytometer, Pengamatan Kapang, Uji Proteolitik/Lipolitik & Uji MPN'
+            : isEnvSciCourse
+              ? lang === 'en'
+                ? 'Composting & Soil Meter, Plant Bioassay, Field Water Quality, Microscopy & Titration Labs'
+                : 'Praktikum Pengomposan, Respon Tanaman Uji, Kualitas Air Lapangan, Mikroskopis & Titrasi'
+              : isInstCourse
         ? lang === 'en'
           ? 'Noise Monitoring (SLM), Salinity–EC Lab & Spectrophotometry Report'
           : 'Praktikum Kebisingan (SLM), Salinitas–DHL & Laporan Spektrofotometri'
@@ -547,7 +562,7 @@ export function CourseDocumentsModal({
                   ? lang === 'en'
                     ? `${documents.length} Lab Activities · ${unifiedSnapshots.length} Photos & Report`
                     : `${documents.length} Kegiatan Praktikum · ${unifiedSnapshots.length} Foto & Laporan`
-                  : isEcologyCourse || isPhysicsCourse || isChemCourse
+                  : isEcologyCourse || isPhysicsCourse || isChemCourse || isSoilCourse || isMicroCourse || isEnvSciCourse
                     ? lang === 'en'
                       ? `${documents.length} Lab Activities · ${unifiedSnapshots.length} Documentation Items`
                       : `${documents.length} Kegiatan Praktikum · ${unifiedSnapshots.length} Dokumentasi`
@@ -598,7 +613,7 @@ export function CourseDocumentsModal({
               <span className="hidden sm:inline-flex status-pill status-pill-emerald">
                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
-                  {isInstCourse || isEcologyCourse || isPhysicsCourse || isChemCourse
+                  {isInstCourse || isEcologyCourse || isPhysicsCourse || isChemCourse || isSoilCourse || isMicroCourse || isEnvSciCourse
                     ? lang === 'en'
                       ? 'Lab Documentation'
                       : 'Dokumentasi Praktikum'
@@ -854,17 +869,29 @@ export function CourseDocumentsModal({
                               ? lang === 'en'
                                 ? `Basic Chemistry Practicum Documentation (${unifiedSnapshots.length})`
                                 : `Dokumentasi Praktikum Kimia Dasar (${unifiedSnapshots.length})`
-                              : isEnglishCourse
-                              ? lang === 'en'
-                                ? `Class Documentation & Slides (${unifiedSnapshots.length})`
-                                : `Dokumentasi Kelas & Slide Materi (${unifiedSnapshots.length})`
-                              : !hasPdfFiles
+                              : isSoilCourse
                                 ? lang === 'en'
-                                  ? `Presentation Slides (${unifiedSnapshots.length})`
-                                  : `Slide Presentasi (${unifiedSnapshots.length})`
-                                : lang === 'en'
-                                  ? `Key Document Previews (${unifiedSnapshots.length})`
-                                  : `Cuplikan Bagian Terpenting (${unifiedSnapshots.length})`}
+                                  ? `Soil Science Practicum & Data Tables (${unifiedSnapshots.length})`
+                                  : `Dokumentasi Praktikum & Tabel Ilmu Tanah (${unifiedSnapshots.length})`
+                                : isMicroCourse
+                                  ? lang === 'en'
+                                    ? `Microbiology Practicum Documentation (${unifiedSnapshots.length})`
+                                    : `Dokumentasi Praktikum Mikrobiologi (${unifiedSnapshots.length})`
+                                  : isEnvSciCourse
+                                    ? lang === 'en'
+                                      ? `Environmental Science Practicum Documentation (${unifiedSnapshots.length})`
+                                      : `Dokumentasi Praktikum Ilmu Lingkungan (${unifiedSnapshots.length})`
+                                    : isEnglishCourse
+                                    ? lang === 'en'
+                                      ? `Class Documentation & Slides (${unifiedSnapshots.length})`
+                                      : `Dokumentasi Kelas & Slide Materi (${unifiedSnapshots.length})`
+                                    : !hasPdfFiles
+                                      ? lang === 'en'
+                                        ? `Presentation Slides (${unifiedSnapshots.length})`
+                                        : `Slide Presentasi (${unifiedSnapshots.length})`
+                                      : lang === 'en'
+                                        ? `Key Document Previews (${unifiedSnapshots.length})`
+                                        : `Cuplikan Bagian Terpenting (${unifiedSnapshots.length})`}
                   </h4>
                 </div>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -895,7 +922,7 @@ export function CourseDocumentsModal({
                   >
                     <div
                       className={`relative w-full ${
-                        isInstCourse || isEcologyCourse || isPhysicsCourse || isEcoEnvCourse || isChemCourse
+                        isInstCourse || isEcologyCourse || isPhysicsCourse || isEcoEnvCourse || isChemCourse || isSoilCourse || isMicroCourse || isEnvSciCourse
                           ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950/90'
                           : !hasPdfFiles
                             ? 'aspect-[16/9] bg-slate-950/95'

@@ -1,6 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, FileText, MapPin } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  FileText,
+  Layers,
+  MapPin,
+} from 'lucide-react';
 import { ExperienceDomain, HERO_PORTRAIT_URL, INSTITUTION_LOGOS } from '../data/portfolioData';
 import type { FieldSiteCategory } from '../data/fieldSitesData';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -8,6 +18,9 @@ import { PortalTab } from './Sidebar';
 import { ReadingTimeBadge } from './ReadingTimeBadge';
 import { AnimatedCounter } from './AnimatedCounter';
 import { Tooltip } from './Tooltip';
+
+/** Tracks whether the initial first-load counter animation on Overview has already completed in this session. */
+let hasOverviewCountersAnimated = false;
 
 interface OverviewSectionProps {
   onOpenCv: () => void;
@@ -27,9 +40,18 @@ export function OverviewSection({
   const { lang, data, t } = useLanguage();
   const { profile, heroMetrics, domainPillars, careerMilestones } = data;
 
+  const [animateCountersOnLoad] = useState<boolean>(() => !hasOverviewCountersAnimated);
   const [activePillarId, setActivePillarId] = useState<string>('hse');
   const [milestoneIdx, setMilestoneIdx] = useState<number>(3);
   const [heroImgFailed, setHeroImgFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!animateCountersOnLoad) return;
+    const timer = window.setTimeout(() => {
+      hasOverviewCountersAnimated = true;
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [animateCountersOnLoad]);
 
   const activePillar =
     domainPillars.find((p) => p.id === activePillarId) ?? domainPillars[0];
@@ -38,6 +60,44 @@ export function OverviewSection({
   const heroPortraitSrc = HERO_PORTRAIT_URL;
 
   const gpaNumeric = Number.parseFloat(profile.gpa) || 3.52;
+
+  const portfolioStats = useMemo(() => {
+    const totalCourses = data.coursework.reduce((acc, sem) => acc + sem.courses.length, 0);
+    const totalSks = data.coursework.reduce(
+      (acc, sem) => acc + sem.courses.reduce((s, c) => s + (c.sks || 0), 0),
+      0
+    );
+    const courseSnapCount = data.coursework.reduce(
+      (acc, sem) =>
+        acc +
+        sem.courses.reduce(
+          (cs, c) =>
+            cs + (c.documents ?? []).reduce((ds, d) => ds + (d.proofSnapshots?.length ?? 0), 0),
+          0
+        ),
+      0
+    );
+    const expPhotoCount = data.experiences.reduce(
+      (acc, e) => acc + (e.documentationPhotos?.length ?? 0),
+      0
+    );
+    const projPhotoCount = data.projects.reduce(
+      (acc, p) => acc + (p.evidencePhotos?.length ?? 0),
+      0
+    );
+    const orgPhotoCount = data.organizations.reduce(
+      (acc, o) =>
+        acc + (o.programs ?? []).reduce((ps, pr) => ps + (pr.photos?.length ?? 0), 0),
+      0
+    );
+    return {
+      totalCourses,
+      totalSks,
+      totalSkills: data.skills.length,
+      totalEvidence: courseSnapCount + expPhotoCount + projPhotoCount + orgPhotoCount,
+      totalPillars: domainPillars.length,
+    };
+  }, [data, domainPillars.length]);
 
   const achievementItems: {
     id: string;
@@ -218,45 +278,60 @@ export function OverviewSection({
           <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 items-end gap-4 lg:gap-5 w-full min-w-0">
             {/* Left Column: 2 Key Achievements Flanking Left of Portrait */}
             <div className="lg:col-span-3 order-2 lg:order-1 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3 lg:self-center lg:pb-6 min-w-0">
-              {leftAchievements.map((item, idx) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.36, delay: idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="min-w-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab(item.targetTab)}
-                    className="group w-full h-full text-left p-3.5 sm:p-4 rounded-[16px] neu-tile cursor-pointer flex flex-col justify-between gap-2 min-w-0 active:scale-[0.98]"
+              {leftAchievements.map((item, idx) => {
+                const counterDelay = 200 + idx * 140;
+                const counterDuration = 1350;
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.36, delay: idx * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                    className="min-w-0"
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-mono text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors tabular-nums">
-                        <AnimatedCounter
-                          value={item.value}
-                          decimals={item.decimals}
-                          suffix={item.suffix}
-                          durationMs={1100}
-                          delayMs={idx * 90}
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab(item.targetTab)}
+                      className="group relative overflow-hidden w-full h-full text-left p-3.5 sm:p-4 rounded-[16px] neu-tile cursor-pointer flex flex-col justify-between gap-2 min-w-0 active:scale-[0.98]"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="font-mono text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors tabular-nums">
+                          <AnimatedCounter
+                            value={item.value}
+                            decimals={item.decimals}
+                            suffix={item.suffix}
+                            durationMs={counterDuration}
+                            delayMs={counterDelay}
+                            skipAnimation={!animateCountersOnLoad}
+                          />
+                        </p>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0"
+                          aria-hidden="true"
                         />
-                      </p>
-                      <ArrowUpRight
-                        className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                        {item.label}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {item.context}
-                      </p>
-                    </div>
-                  </button>
-                </motion.div>
-              ))}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                          {item.label}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {item.context}
+                        </p>
+                      </div>
+                      {animateCountersOnLoad && (
+                        <span
+                          aria-hidden="true"
+                          className="counter-bar-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-gradient-to-r from-sky-500/80 via-cyan-400/75 to-sky-600/70"
+                          style={{
+                            animationDelay: `${counterDelay}ms`,
+                            animationDuration: `${counterDuration}ms`,
+                          }}
+                        />
+                      )}
+                    </button>
+                  </motion.div>
+                );
+              })}
             </div>
 
             {/* Center Column: Responsive CSS Grid Layered Portrait (Clean Stacking on Mobile, Overlapping Pop-Out on md+) */}
@@ -435,48 +510,154 @@ export function OverviewSection({
 
             {/* Right Column: 2 Key Achievements Flanking Right of Portrait */}
             <div className="lg:col-span-3 order-3 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3 lg:self-center lg:pb-6 min-w-0">
-              {rightAchievements.map((item, idx) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.36, delay: (idx + 2) * 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="min-w-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onNavigateTab(item.targetTab)}
-                    className="group w-full h-full text-left p-3.5 sm:p-4 rounded-[16px] neu-tile cursor-pointer flex flex-col justify-between gap-2 min-w-0 active:scale-[0.98]"
+              {rightAchievements.map((item, idx) => {
+                const counterDelay = 200 + (idx + 2) * 140;
+                const counterDuration = item.decimals ? 1650 : 1350;
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.36, delay: (idx + 2) * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                    className="min-w-0"
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-mono text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors tabular-nums">
-                        <AnimatedCounter
-                          value={item.value}
-                          decimals={item.decimals}
-                          suffix={item.suffix}
-                          durationMs={1100}
-                          delayMs={(idx + 2) * 90}
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab(item.targetTab)}
+                      className="group relative overflow-hidden w-full h-full text-left p-3.5 sm:p-4 rounded-[16px] neu-tile cursor-pointer flex flex-col justify-between gap-2 min-w-0 active:scale-[0.98]"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="font-mono text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors tabular-nums">
+                          <AnimatedCounter
+                            value={item.value}
+                            decimals={item.decimals}
+                            suffix={item.suffix}
+                            durationMs={counterDuration}
+                            delayMs={counterDelay}
+                            skipAnimation={!animateCountersOnLoad}
+                          />
+                        </p>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0"
+                          aria-hidden="true"
                         />
-                      </p>
-                      <ArrowUpRight
-                        className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                        {item.label}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {item.context}
-                      </p>
-                    </div>
-                  </button>
-                </motion.div>
-              ))}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                          {item.label}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {item.context}
+                        </p>
+                      </div>
+                      {animateCountersOnLoad && (
+                        <span
+                          aria-hidden="true"
+                          className="counter-bar-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-gradient-to-r from-sky-500/80 via-cyan-400/75 to-sky-600/70"
+                          style={{
+                            animationDelay: `${counterDelay}ms`,
+                            animationDuration: `${counterDuration}ms`,
+                          }}
+                        />
+                      )}
+                    </button>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Compact Live-Computed Portfolio Statistics Strip */}
+      <section
+        aria-label={lang === 'en' ? 'Portfolio Statistics' : 'Statistik & Metrik Portofolio'}
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 w-full min-w-0"
+      >
+        {[
+          {
+            id: 'stat-courses',
+            value: portfolioStats.totalCourses,
+            suffix: '',
+            label: lang === 'en' ? 'Courses Completed' : 'Mata Kuliah Ditempuh',
+            sub: `${portfolioStats.totalSks} SKS · ${data.coursework.length} Semester`,
+            icon: BookOpen,
+            onClick: () => onNavigateTab('education'),
+          },
+          {
+            id: 'stat-skills',
+            value: portfolioStats.totalSkills,
+            suffix: '',
+            label: lang === 'en' ? 'Mapped Competencies' : 'Keahlian Terpetakan',
+            sub: lang === 'en' ? 'Software, Env. & Soft Skills' : 'Software, Lingkungan & Soft Skill',
+            icon: Layers,
+            onClick: () => onNavigateTab('skills'),
+          },
+          {
+            id: 'stat-evidence',
+            value: portfolioStats.totalEvidence,
+            suffix: '+',
+            label: lang === 'en' ? 'Field & Lab Records' : 'Dokumentasi & Bukti',
+            sub: lang === 'en' ? 'Photos, Labs & Course Archives' : 'Foto Lapangan, Lab & Arsip',
+            icon: Camera,
+            onClick: () => (onOpenGallery ? onOpenGallery('all') : onNavigateTab('projects')),
+          },
+          {
+            id: 'stat-pillars',
+            value: portfolioStats.totalPillars,
+            suffix: '',
+            label: lang === 'en' ? 'Core Domain Pillars' : 'Pilar Keahlian Utama',
+            sub: 'HSE · Air · GIS · AMDAL',
+            icon: Compass,
+            onClick: () => onNavigateTab('projects'),
+          },
+        ].map((stat, idx) => {
+          const Icon = stat.icon;
+          const counterDelay = 340 + idx * 120;
+          const counterDuration = stat.value > 20 ? 1550 : 1250;
+          return (
+            <motion.button
+              key={stat.id}
+              type="button"
+              onClick={stat.onClick}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.12 + idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="group relative overflow-hidden ios-glass rounded-[16px] px-3.5 py-3 sm:px-4 sm:py-3.5 text-left cursor-pointer hover:border-sky-400/55 dark:hover:border-sky-400/40 active:scale-[0.98] transition-all min-w-0"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors tabular-nums">
+                  <AnimatedCounter
+                    value={stat.value}
+                    suffix={stat.suffix}
+                    durationMs={counterDuration}
+                    delayMs={counterDelay}
+                    skipAnimation={!animateCountersOnLoad}
+                  />
+                </p>
+                <span className="w-7 h-7 rounded-[9px] ios-grouped-inset flex items-center justify-center text-sky-700 dark:text-sky-400 shrink-0">
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11.5px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug truncate">
+                {stat.label}
+              </p>
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                {stat.sub}
+              </p>
+              {animateCountersOnLoad && (
+                <span
+                  aria-hidden="true"
+                  className="counter-bar-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-sky-500/75 via-cyan-400/70 to-teal-500/65"
+                  style={{
+                    animationDelay: `${counterDelay}ms`,
+                    animationDuration: `${counterDuration}ms`,
+                  }}
+                />
+              )}
+            </motion.button>
+          );
+        })}
       </section>
 
       {/* Lower Editorial Grid: Domain Expertise Matrix + Career Trajectory Timeline (Staged Scroll Reveal) */}

@@ -5,7 +5,6 @@ import {
   BookOpen,
   FileText,
   Search,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { EDUCATION_PORTRAIT_URL, INSTITUTION_LOGOS } from '../data/portfolioData';
@@ -691,13 +690,8 @@ export function EducationSection({
                                   : 'px-3.5 py-1.5 text-[11.5px]'
                               }`}
                             >
-                              {isEditorMode && hasPdfDocs ? (
+                              {isEditorMode && hasPdfDocs && (
                                 <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              ) : (
-                                <ShieldCheck
-                                  className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                                  aria-hidden="true"
-                                />
                               )}
                               <span>{docsButtonLabel}</span>
                               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
