@@ -44,17 +44,27 @@ export interface ResolvedPptxImage {
 
 export type PptxImageResolver = (
   src: string,
-  opts?: { maxDim?: number; preservePng?: boolean }
+  opts?: {
+    maxDim?: number;
+    preservePng?: boolean;
+    cropRatio?: number;
+    focusY?: number;
+  }
 ) => Promise<ResolvedPptxImage | null>;
 
 /**
  * Browser-safe image loader that fetches static assets or data URLs, respects
- * browser EXIF orientation via HTMLImageElement + <canvas>, resizes cleanly,
- * and returns a base64 data URI ready for pptxgenjs.
+ * browser EXIF orientation via HTMLImageElement + <canvas>, supports optional
+ * focal-point aspect cropping, resizes cleanly, and returns a base64 data URI.
  */
 async function browserImageResolver(
   src: string,
-  opts?: { maxDim?: number; preservePng?: boolean }
+  opts?: {
+    maxDim?: number;
+    preservePng?: boolean;
+    cropRatio?: number;
+    focusY?: number;
+  }
 ): Promise<ResolvedPptxImage | null> {
   if (!src) return null;
   const maxDim = opts?.maxDim ?? 1280;
@@ -73,9 +83,26 @@ async function browserImageResolver(
     const natH = img.naturalHeight || img.height;
     if (!natW || !natH) return null;
 
-    const scale = Math.min(1, maxDim / Math.max(natW, natH));
-    const targetW = Math.max(1, Math.round(natW * scale));
-    const targetH = Math.max(1, Math.round(natH * scale));
+    let sx = 0;
+    let sy = 0;
+    let sw = natW;
+    let sh = natH;
+
+    if (opts?.cropRatio && opts.cropRatio > 0) {
+      const imgRatio = natW / natH;
+      const focusY = opts.focusY ?? 0.5;
+      if (imgRatio > opts.cropRatio) {
+        sw = natH * opts.cropRatio;
+        sx = (natW - sw) / 2;
+      } else {
+        sh = natW / opts.cropRatio;
+        sy = Math.max(0, Math.min(natH - sh, (natH - sh) * focusY));
+      }
+    }
+
+    const scale = Math.min(1, maxDim / Math.max(sw, sh));
+    const targetW = Math.max(1, Math.round(sw * scale));
+    const targetH = Math.max(1, Math.round(sh * scale));
 
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
@@ -87,7 +114,7 @@ async function browserImageResolver(
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, targetW, targetH);
     }
-    ctx.drawImage(img, 0, 0, targetW, targetH);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
 
     const mime = keepPng ? 'image/png' : 'image/jpeg';
     const dataUrl = keepPng
@@ -112,12 +139,16 @@ async function addResolvedImage(
     sizingType?: 'contain' | 'cover';
     maxDim?: number;
     preservePng?: boolean;
+    cropRatio?: number;
+    focusY?: number;
   }
 ) {
   if (!src) return;
   const resolved = await resolveImage(src, {
     maxDim: opts.maxDim,
     preservePng: opts.preservePng,
+    cropRatio: opts.cropRatio,
+    focusY: opts.focusY,
   });
   if (!resolved) return;
 
@@ -128,7 +159,7 @@ async function addResolvedImage(
     y: opts.y,
     w: opts.w,
     h: opts.h,
-    ...(opts.sizingType
+    ...(opts.sizingType && !opts.cropRatio
       ? {
           sizing: {
             type: opts.sizingType,
@@ -170,15 +201,23 @@ async function addEditorialPhoto(
   });
 
   const pad = photo.fit === 'contain' ? 0.08 : 0.02;
+  const drawW = box.w - pad * 2;
+  const drawH = imgH - pad * 2;
+  const useCustomFocalCrop =
+    photo.fit !== 'contain' && photo.focusY !== undefined;
+
   await addResolvedImage(slide, photo.src, resolveImage, {
     x: box.x + pad,
     y: box.y + pad,
-    w: box.w - pad * 2,
-    h: imgH - pad * 2,
+    w: drawW,
+    h: drawH,
     sizingType: photo.fit === 'contain' ? 'contain' : 'cover',
     maxDim: box.maxDim ?? (photo.fit === 'contain' ? 1400 : 1100),
     preservePng:
       photo.fit === 'contain' && photo.src.toLowerCase().includes('.png'),
+    ...(useCustomFocalCrop
+      ? { cropRatio: drawW / drawH, focusY: photo.focusY }
+      : {}),
   });
 
   const captionRuns: PptxGenJS.TextProps[] = [];
@@ -362,9 +401,9 @@ async function renderCoverSlide(
 
   // LAYER 1: Asymmetric Dominant Blue Split Canvas — Right Rich Royal Navy Panel
   slide.addShape(pptx.ShapeType.rect, {
-    x: 6.15,
+    x: 5.75,
     y: 0,
-    w: 7.183,
+    w: 7.583,
     h: 7.5,
     fill: { color: C.PANEL },
     line: { color: C.PANEL, width: 0 },
@@ -372,17 +411,17 @@ async function renderCoverSlide(
 
   // Architectural inner frame inside Royal Navy panel
   slide.addShape(pptx.ShapeType.rect, {
-    x: 6.45,
+    x: 6.02,
     y: 0.34,
-    w: 6.54,
-    h: 5.75,
+    w: 7.0,
+    h: 5.62,
     fill: { color: C.PANEL },
     line: { color: C.HAIRLINE, width: 0.9 },
   });
 
   // Vertical Luminous Cobalt architectural seam
   slide.addShape(pptx.ShapeType.rect, {
-    x: 6.14,
+    x: 5.74,
     y: 0,
     w: 0.035,
     h: 7.5,
@@ -407,9 +446,9 @@ async function renderCoverSlide(
 
   // Subtle monumental editorial backdrop word BEHIND portrait for layered depth
   slide.addText('PORTFOLIO', {
-    x: 6.4,
-    y: 0.88,
-    w: 6.65,
+    x: 6.05,
+    y: 0.84,
+    w: 6.95,
     h: 1.1,
     fontFace: FONT_SERIF,
     fontSize: 64,
@@ -419,12 +458,12 @@ async function renderCoverSlide(
     margin: 0,
   });
 
-  // LAYER 2: MASSIVE OVERLAPPING GRADUATION PORTRAIT ("Konsep Tumpang Tindih")
+  // LAYER 2: FULL UNCLIPPED GRADUATION PORTRAIT RESTING FLUSH ON BOTTOM RIBBON
   await addResolvedImage(slide, s.portraitSrc, resolveImage, {
-    x: 4.58,
-    y: 1.24,
-    w: 8.75,
-    h: 4.98,
+    x: 5.15,
+    y: 1.49,
+    w: 7.86,
+    h: 4.47,
     sizingType: 'contain',
     maxDim: 1600,
     preservePng: true,
@@ -434,7 +473,7 @@ async function renderCoverSlide(
   slide.addText(s.editionLabel.toUpperCase(), {
     x: 0.62,
     y: 0.36,
-    w: 3.3,
+    w: 3.05,
     h: 0.22,
     fontFace: FONT_SANS,
     fontSize: 8.4,
@@ -444,7 +483,7 @@ async function renderCoverSlide(
     margin: 0,
   });
   slide.addText(s.periodLabel, {
-    x: 3.9,
+    x: 3.55,
     y: 0.36,
     w: 1.85,
     h: 0.22,
@@ -457,7 +496,7 @@ async function renderCoverSlide(
   slide.addShape(pptx.ShapeType.line, {
     x: 0.62,
     y: 0.66,
-    w: 5.12,
+    w: 4.78,
     h: 0,
     line: { color: C.HAIRLINE, width: 0.8 },
   });
@@ -466,7 +505,7 @@ async function renderCoverSlide(
   slide.addText(s.disciplineKicker, {
     x: 0.62,
     y: 0.96,
-    w: 4.6,
+    w: 4.2,
     h: 0.24,
     fontFace: FONT_SANS,
     fontSize: 8.6,
@@ -493,10 +532,10 @@ async function renderCoverSlide(
   slide.addText(nameRuns, {
     x: 0.62,
     y: 1.24,
-    w: 4.45,
-    h: 1.88,
+    w: 4.18,
+    h: 1.84,
     fontFace: FONT_SERIF,
-    fontSize: 33,
+    fontSize: 31.5,
     valign: 'top',
     lineSpacingMultiple: 1.04,
     margin: 0,
@@ -505,7 +544,7 @@ async function renderCoverSlide(
   // Luminous Azure accent rule
   slide.addShape(pptx.ShapeType.line, {
     x: 0.62,
-    y: 3.22,
+    y: 3.2,
     w: 0.82,
     h: 0,
     line: { color: C.ACCENT_BRIGHT, width: 2.2 },
@@ -514,11 +553,11 @@ async function renderCoverSlide(
   // Subtitle & Tagline
   slide.addText(s.subtitle, {
     x: 0.62,
-    y: 3.4,
-    w: 4.25,
+    y: 3.38,
+    w: 4.12,
     h: 0.56,
     fontFace: FONT_SANS,
-    fontSize: 10.6,
+    fontSize: 10.4,
     bold: true,
     color: C.WHITE,
     valign: 'top',
@@ -528,11 +567,11 @@ async function renderCoverSlide(
 
   slide.addText(s.tagline, {
     x: 0.62,
-    y: 4.02,
-    w: 4.1,
+    y: 4.0,
+    w: 4.02,
     h: 1.45,
     fontFace: FONT_SANS,
-    fontSize: 9.6,
+    fontSize: 9.5,
     color: C.BODY,
     valign: 'top',
     lineSpacingMultiple: 1.32,
@@ -1854,7 +1893,12 @@ async function renderCredentialsSkillsSlide(
   });
 }
 
-function renderClosingSlide(pptx: PptxGenJS, s: ClosingSlide, lang: Language) {
+async function renderClosingSlide(
+  pptx: PptxGenJS,
+  s: ClosingSlide,
+  lang: Language,
+  resolveImage: PptxImageResolver
+) {
   const slide = pptx.addSlide();
   slide.background = { color: C.DEEP };
 
@@ -1979,26 +2023,31 @@ function renderClosingSlide(pptx: PptxGenJS, s: ClosingSlide, lang: Language) {
     margin: 0,
   });
 
-  slide.addShape(pptx.ShapeType.rect, {
-    x: 10.66,
-    y: 2.38,
-    w: 1.06,
-    h: 1.06,
-    fill: { color: C.CANVAS },
-    line: { color: C.AZURE, width: 1.3 },
+  // Circular IPB University Crest Medallion (replaces monogram box)
+  slide.addShape(pptx.ShapeType.ellipse, {
+    x: 10.5,
+    y: 2.1,
+    w: 1.38,
+    h: 1.38,
+    fill: { color: C.PANEL_ALT },
+    line: { color: C.HAIRLINE, width: 0.85 },
   });
-  slide.addText(s.monogram, {
-    x: 10.66,
-    y: 2.38,
-    w: 1.06,
-    h: 1.06,
-    fontFace: FONT_SERIF,
-    fontSize: 22,
-    bold: true,
-    color: C.WHITE,
-    align: 'center',
-    valign: 'middle',
-    margin: 0,
+  slide.addShape(pptx.ShapeType.ellipse, {
+    x: 10.58,
+    y: 2.18,
+    w: 1.22,
+    h: 1.22,
+    fill: { color: C.CANVAS },
+    line: { color: C.AZURE, width: 1.2 },
+  });
+  await addResolvedImage(slide, s.crestLogoSrc, resolveImage, {
+    x: 10.72,
+    y: 2.32,
+    w: 0.94,
+    h: 0.94,
+    sizingType: 'contain',
+    maxDim: 400,
+    preservePng: true,
   });
 
   slide.addText(s.subtitle, {
@@ -2043,6 +2092,28 @@ function renderClosingSlide(pptx: PptxGenJS, s: ClosingSlide, lang: Language) {
     align: 'center',
     margin: 0,
   });
+  if (s.focusAreas.length > 0) {
+    slide.addShape(pptx.ShapeType.line, {
+      x: 9.65,
+      y: 5.34,
+      w: 3.1,
+      h: 0,
+      line: { color: C.HAIRLINE, width: 0.75 },
+    });
+    slide.addText(s.focusAreas.join('  ·  ').toUpperCase(), {
+      x: 9.45,
+      y: 5.46,
+      w: 3.5,
+      h: 0.36,
+      fontFace: FONT_SANS,
+      fontSize: 7.8,
+      bold: true,
+      color: C.ICE,
+      charSpacing: 0.8,
+      align: 'center',
+      margin: 0,
+    });
+  }
   slide.addText(s.location, {
     x: 9.45,
     y: 6.42,
@@ -2158,7 +2229,7 @@ export async function renderDynamicDeckToPptx(
         );
         break;
       case 'closing':
-        renderClosingSlide(pptx, slideData, deck.lang);
+        await renderClosingSlide(pptx, slideData, deck.lang, resolveImage);
         break;
     }
   }

@@ -39,6 +39,11 @@ function EditorialPhoto({
           className={`w-full h-full ${
             photo.fit === 'contain' ? 'object-contain' : 'object-cover'
           }`}
+          style={
+            photo.fit !== 'contain' && photo.focusY !== undefined
+              ? { objectPosition: `50% ${Math.round(photo.focusY * 100)}%` }
+              : undefined
+          }
         />
       </div>
       <p className="mt-1 text-[9.5px] leading-tight text-[#94A3B8] truncate shrink-0">
@@ -174,18 +179,18 @@ function renderDynamicSlide(
           />
 
           {/* LAYER 1: Right Rich Royal Navy Panel */}
-          <div className="absolute top-0 bottom-0 left-[443px] right-0 bg-[#102B57] overflow-hidden">
+          <div className="absolute top-0 bottom-0 left-[414px] right-0 bg-[#102B57] overflow-hidden">
             {/* Soft Luminous Azure Halo behind Portrait */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(circle at 52% 45%, rgba(59,130,246,0.34) 0%, rgba(16,43,87,0) 64%)',
+                  'radial-gradient(circle at 52% 48%, rgba(59,130,246,0.34) 0%, rgba(16,43,87,0) 64%)',
               }}
             />
 
             {/* Fine Architectural Inner Frame */}
-            <div className="absolute top-[24px] left-[22px] right-[22px] bottom-[102px] border border-[#1E437A] pointer-events-none">
+            <div className="absolute top-[24px] left-[20px] right-[20px] bottom-[112px] border border-[#1E437A] pointer-events-none">
               <div className="px-4 pt-3 flex items-center justify-between">
                 <span className="w-6 h-[1px] bg-[#60A5FA]/80" />
                 <span className="text-[8.5px] font-semibold tracking-[0.16em] uppercase text-[#93C5FD]">
@@ -196,7 +201,7 @@ function renderDynamicSlide(
 
             {/* Subtle Monumental Backdrop Word BEHIND Portrait */}
             <div
-              className="absolute inset-x-0 top-[54px] text-center pointer-events-none select-none"
+              className="absolute inset-x-0 top-[52px] text-center pointer-events-none select-none"
               style={{ fontFamily: FONT_SERIF }}
             >
               <span className="text-[76px] font-bold tracking-[0.06em] text-[#193F7B] leading-none">
@@ -206,10 +211,10 @@ function renderDynamicSlide(
           </div>
 
           {/* Vertical Luminous Cobalt Architectural Seam */}
-          <div className="absolute top-0 bottom-0 left-[442px] w-[2.5px] bg-[#3B82F6] z-10" />
+          <div className="absolute top-0 bottom-0 left-[413px] w-[2.5px] bg-[#3B82F6] z-10" />
 
-          {/* LAYER 2: GIANT OVERLAPPING GRADUATION PORTRAIT ("Konsep Tumpang Tindih") */}
-          <div className="absolute left-[330px] top-[88px] w-[630px] h-[359px] z-20 pointer-events-none">
+          {/* LAYER 2: FULL UNCLIPPED GRADUATION PORTRAIT RESTING FLUSH ON BOTTOM RIBBON */}
+          <div className="absolute left-[371px] top-[107px] w-[566px] h-[322px] z-20 pointer-events-none">
             <img
               src={slide.portraitSrc}
               alt={slide.name}
@@ -218,7 +223,7 @@ function renderDynamicSlide(
           </div>
 
           {/* LAYER 3: Unobstructed Left Editorial Masthead & Title Stack */}
-          <div className="absolute top-[24px] left-[44px] w-[368px] z-30">
+          <div className="absolute top-[24px] left-[44px] w-[344px] z-30">
             <div className="flex items-center justify-between text-[9px] tracking-[0.15em] uppercase">
               <span className="font-semibold text-[#60A5FA]">
                 {slide.editionLabel}
@@ -234,7 +239,7 @@ function renderDynamicSlide(
             </p>
 
             <h3
-              className="mt-2.5 text-[36px] font-bold tracking-[-0.02em] leading-[1.06] text-[#F8FAFC] max-w-[330px]"
+              className="mt-2.5 text-[34px] font-bold tracking-[-0.02em] leading-[1.06] text-[#F8FAFC] max-w-[304px]"
               style={{ fontFamily: FONT_SERIF }}
             >
               <span className="block">{firstLine}</span>
@@ -246,16 +251,16 @@ function renderDynamicSlide(
 
             <div className="w-[58px] h-[2px] bg-[#3B82F6] mt-3.5" />
 
-            <p className="mt-3 text-[11px] font-semibold text-[#F8FAFC] leading-snug max-w-[310px]">
+            <p className="mt-3 text-[10.8px] font-semibold text-[#F8FAFC] leading-snug max-w-[300px]">
               {slide.subtitle}
             </p>
-            <p className="mt-2 text-[10px] text-[#CBD5E1] leading-[1.58] max-w-[295px] line-clamp-4">
+            <p className="mt-2 text-[9.8px] text-[#CBD5E1] leading-[1.58] max-w-[292px] line-clamp-4">
               {slide.tagline}
             </p>
           </div>
 
-          {/* LAYER 4: OVERLAPPING BOTTOM EXECUTIVE CREDENTIAL & CONTACT RIBBON */}
-          <div className="absolute left-[44px] right-[44px] bottom-[22px] z-40 bg-[#061328] border border-[#1E437A] border-t-[2.5px] border-t-[#3B82F6] shadow-[0_14px_32px_rgba(6,19,40,0.45)] px-6 py-2.5">
+          {/* LAYER 4: BOTTOM EXECUTIVE CREDENTIAL & CONTACT RIBBON */}
+          <div className="absolute left-[44px] right-[44px] top-[429px] h-[88px] z-40 bg-[#061328] border border-[#1E437A] border-t-[2.5px] border-t-[#3B82F6] shadow-[0_14px_32px_rgba(6,19,40,0.45)] px-6 py-2 flex flex-col justify-center">
             <div className="grid grid-cols-4">
               {slide.metrics.map((m, idx) => (
                 <div
@@ -276,7 +281,7 @@ function renderDynamicSlide(
                 </div>
               ))}
             </div>
-            <div className="h-[1px] w-full bg-[#1E437A] my-2" />
+            <div className="h-[1px] w-full bg-[#1E437A] my-1.5" />
             <p className="text-[8.8px] text-[#94A3B8] tracking-[0.02em] truncate">
               {slide.contactLine}
             </p>
@@ -1025,13 +1030,12 @@ function renderDynamicSlide(
             </p>
 
             <div className="flex flex-col items-center">
-              <div className="w-[74px] h-[74px] bg-[#0A1D3B] border border-[#60A5FA] flex items-center justify-center">
-                <span
-                  className="text-[24px] font-bold tracking-[0.06em] text-[#F8FAFC]"
-                  style={{ fontFamily: FONT_SERIF }}
-                >
-                  {slide.monogram}
-                </span>
+              <div className="w-[88px] h-[88px] rounded-full bg-[#0A1D3B] border border-[#60A5FA]/80 shadow-[0_0_0_5px_rgba(59,130,246,0.14)] p-2 flex items-center justify-center">
+                <img
+                  src={slide.crestLogoSrc}
+                  alt={slide.university}
+                  className="w-full h-full object-contain"
+                />
               </div>
 
               <h4
@@ -1047,6 +1051,11 @@ function renderDynamicSlide(
               <p className="text-[9.5px] font-semibold text-[#F8FAFC] mt-1">
                 {slide.university}
               </p>
+              {slide.focusAreas.length > 0 && (
+                <p className="mt-4 pt-3 border-t border-[#1E437A] w-full text-[8.6px] font-semibold tracking-[0.08em] uppercase text-[#93C5FD]">
+                  {slide.focusAreas.join('  ·  ')}
+                </p>
+              )}
             </div>
 
             <p className="text-[9.2px] text-[#93C5FD]">{slide.location}</p>

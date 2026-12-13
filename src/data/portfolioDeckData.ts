@@ -13,6 +13,8 @@ export interface DeckPhoto {
   src: string;
   caption: string;
   fit?: 'cover' | 'contain';
+  /** Vertical focal point for cover crops (0 = top, 0.5 = center, 1 = bottom) */
+  focusY?: number;
 }
 
 export interface CoverSlide {
@@ -193,7 +195,8 @@ export interface ClosingSlide {
   availability: string;
   contacts: { label: string; value: string }[];
   location: string;
-  monogram: string;
+  crestLogoSrc: string;
+  focusAreas: string[];
 }
 
 export type DynamicSlide =
@@ -225,26 +228,73 @@ function shorten(text: string, maxLen: number): string {
   return `${clean.slice(0, maxLen - 1).trim()}…`;
 }
 
-function getMonogram(fullName: string): string {
-  const parts = fullName
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return 'MFA';
-  return parts
-    .slice(0, 3)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+const EXCLUDED_DECK_PHOTO_PATTERNS = [
+  // Exclude OMATA trophy handover & trophy award photos from PPT deck
+  'img_20261206_181020_42a64570',
+  'omata_juara_2024',
+];
+
+const UPPER_FOCUS_PHOTO_PATTERNS = [
+  'img-20251005-wa0009_1__7ceea866',
+  'img_20261206_174418_2228bc01',
+  'img-20241021-wa0011_671056e8',
+  'img-20241021-wa0042_bd81efb8',
+];
+
+function isExcludedDeckPhoto(src: string): boolean {
+  const lower = src.toLowerCase();
+  return EXCLUDED_DECK_PHOTO_PATTERNS.some((p) => lower.includes(p));
+}
+
+function getPhotoFocusY(src: string): number | undefined {
+  const lower = src.toLowerCase();
+  return UPPER_FOCUS_PHOTO_PATTERNS.some((p) => lower.includes(p))
+    ? 0.24
+    : undefined;
+}
+
+function isTeachingAssistantExperience(exp: ExperienceItem): boolean {
+  const idLower = exp.id.toLowerCase();
+  const roleLower = exp.role.toLowerCase();
+  return (
+    idLower === 'exp-ipb-asdos' ||
+    roleLower.includes('asisten dosen') ||
+    roleLower.includes('teaching assistant')
+  );
+}
+
+function sanitizeDeckText(text: string): string {
+  return text
+    // Remove light/dark mode phrases in ID & EN
+    .replace(/,\s*responsif,\s*dan\s+mendukung\s+mode\s+terang\/gelap/gi, ' dan responsif')
+    .replace(/\s*dan\s+mendukung\s+mode\s+terang\/gelap/gi, '')
+    .replace(/\s*mendukung\s+mode\s+terang\/gelap/gi, '')
+    .replace(/\s+with\s+light\/dark\s+mode\s+support/gi, '')
+    .replace(/\s*\(?(?:light\s*\/\s*dark|dark\s*\/\s*light)\s*mode\)?/gi, '')
+    .replace(/\s*\((?:light|dark)\s+mode\)/gi, '')
+    .replace(/\s*\(mode\s+(?:terang|gelap)\)/gi, '')
+    .replace(/\bmode\s+terang\/gelap\b/gi, '')
+    // Clean Teaching Assistant / Asdos references in overview pillars & timeline
+    .replace(/\s*·\s*Asdos\s+GIS\s+IPB/gi, '')
+    .replace(/\s*·\s*IPB\s+GIS\s+Assistant/gi, '')
+    .replace(/\s*·\s*Eks\s+Asisten\s+Dosen\s+IPB\s*\([^)]*\)/gi, '')
+    .replace(/\s*·\s*Former\s+IPB\s+Teaching\s+Assistant\s*\([^)]*\)/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([.,;:])/g, '$1')
+    .trim();
 }
 
 function pickExperiencePhotos(exp: ExperienceItem): DeckPhoto[] {
-  const list = exp.documentationPhotos ?? [];
+  const list = (exp.documentationPhotos ?? []).filter(
+    (ph) => ph.src && !isExcludedDeckPhoto(ph.src)
+  );
   if (list.length === 0) return [];
 
   // Curated highlights for multi-photo default roles when intact
+  // Tirta Asasta uses widescreen audit photo (index 7) as Fig. 01 so portrait photo (index 0) fits cleanly in Fig. 02
   const preferredIndices: Record<string, number[]> = {
     'exp-mayapada': [0, 1, 2],
-    'exp-tirta-asasta': [0, 1, 4],
+    'exp-tirta-asasta': [7, 0, 4],
     'exp-pln-bogor': [0, 2, 3],
     'exp-dlh-bogor': [0, 1, 4],
   };
@@ -255,34 +305,41 @@ function pickExperiencePhotos(exp: ExperienceItem): DeckPhoto[] {
       ? indices.map((i) => list[i])
       : list.slice(0, 3);
 
-  return chosen.map((ph) => ({
-    src: ph.src,
-    caption: ph.caption,
-    fit:
+  return chosen.map((ph) => {
+    const isContain =
       ph.src.toLowerCase().includes('zona_gitet') ||
-      ph.src.toLowerCase().includes('peta_')
-        ? 'contain'
-        : 'cover',
-  }));
+      ph.src.toLowerCase().includes('peta_');
+    return {
+      src: ph.src,
+      caption: sanitizeDeckText(ph.caption),
+      fit: isContain ? 'contain' : 'cover',
+      focusY: isContain ? undefined : getPhotoFocusY(ph.src),
+    };
+  });
 }
 
 function pickProjectPhotos(proj: ProjectItem, maxCount: number): DeckPhoto[] {
   const result: DeckPhoto[] = [];
   if (proj.evidencePhotos && proj.evidencePhotos.length > 0) {
-    for (const ph of proj.evidencePhotos.slice(0, maxCount)) {
+    const filtered = proj.evidencePhotos.filter(
+      (ph) => ph.src && !isExcludedDeckPhoto(ph.src)
+    );
+    for (const ph of filtered.slice(0, maxCount)) {
       if (ph.src) {
         result.push({
           src: ph.src,
-          caption: ph.caption || proj.shortTitle,
+          caption: sanitizeDeckText(ph.caption || proj.shortTitle),
           fit: ph.isMap ? 'contain' : 'cover',
+          focusY: ph.isMap ? undefined : getPhotoFocusY(ph.src),
         });
       }
     }
-  } else if (proj.imageUrl) {
+  } else if (proj.imageUrl && !isExcludedDeckPhoto(proj.imageUrl)) {
     result.push({
       src: proj.imageUrl,
-      caption: proj.shortTitle || proj.title,
+      caption: sanitizeDeckText(proj.shortTitle || proj.title),
       fit: 'cover',
+      focusY: getPhotoFocusY(proj.imageUrl),
     });
   }
   return result;
@@ -327,6 +384,11 @@ function buildDynamicPortfolioDeck(
     `LinkedIn: ${data.profile.fullName}`,
   ].filter(Boolean);
 
+  // Exclude Teaching Assistant (Asisten Dosen) experience from PPT deck
+  const deckExperiences = data.experiences.filter(
+    (exp) => !isTeachingAssistantExperience(exp)
+  );
+
   // 1. COVER SLIDE (Overlapping Portrait Monograph)
   slides.push({
     kind: 'cover',
@@ -348,7 +410,7 @@ function buildDynamicPortfolioDeck(
         label: isEn ? 'IPB University GPA' : 'IPK IPB University',
       },
       {
-        value: `${data.experiences.length} ${isEn ? 'Roles' : 'Peran'}`,
+        value: `${deckExperiences.length} ${isEn ? 'Roles' : 'Peran'}`,
         label: isEn ? 'Work & Internships' : 'Kerja & Magang',
       },
       {
@@ -368,14 +430,18 @@ function buildDynamicPortfolioDeck(
   const pillarsToShow = data.domainPillars.slice(0, 4).map((p) => ({
     tag: p.shortLabel.toUpperCase(),
     title: p.label,
-    orgs: p.detail,
-    proof: p.evidence,
+    orgs: sanitizeDeckText(p.detail),
+    proof: sanitizeDeckText(p.evidence),
   }));
 
   const milestonesToShow = data.careerMilestones.slice(-4).map((ms) => ({
     year: ms.year,
-    title: ms.tag,
-    detail: ms.points.slice(0, 2).join(' · '),
+    title: sanitizeDeckText(ms.tag),
+    detail: ms.points
+      .slice(0, 2)
+      .map((pt) => sanitizeDeckText(pt))
+      .filter(Boolean)
+      .join(' · '),
   }));
 
   slides.push({
@@ -394,70 +460,8 @@ function buildDynamicPortfolioDeck(
     timeline: milestonesToShow,
   });
 
-  // 3. DYNAMIC EXPERIENCE SLIDES
-  // Pair default IPB Teaching Assistant (no photos) cleanly with Tirta Asasta when both exist,
-  // while EVERY other experience (including any newly added experiences) gets its own full slide!
-  const ipbAsdosExp = data.experiences.find(
-    (e) =>
-      e.id === 'exp-ipb-asdos' &&
-      (!e.documentationPhotos || e.documentationPhotos.length === 0)
-  );
-  const tirtaExp = data.experiences.find((e) => e.id === 'exp-tirta-asasta');
-  const pairIpbWithTirta = Boolean(ipbAsdosExp && tirtaExp);
-
-  for (const exp of data.experiences) {
-    if (pairIpbWithTirta && exp.id === 'exp-ipb-asdos') {
-      continue; // rendered inside the Tirta + IPB split slide
-    }
-
-    if (pairIpbWithTirta && exp.id === 'exp-tirta-asasta' && ipbAsdosExp) {
-      const tirtaPhotos = pickExperiencePhotos(exp);
-      slides.push({
-        kind: 'experience-split',
-        id: `slide-${exp.id}`,
-        navTitle: isEn
-          ? `${shorten(exp.organization, 16)} & IPB TA`
-          : `${shorten(exp.organization, 16)} & Asdos`,
-        eyebrow: nextChapter(
-          isEn
-            ? 'WATER TREATMENT OPERATIONS & ACADEMIC'
-            : 'OPERASIONAL PENGOLAHAN AIR & AKADEMIK'
-        ),
-        title: isEn
-          ? `${exp.role} & ${ipbAsdosExp.role}`
-          : `${exp.role} & ${ipbAsdosExp.role}`,
-        primary: {
-          org: exp.organization,
-          role: `${exp.role} (${isEn ? (exp.type === 'Magang' ? 'Internship' : 'Work') : exp.type})`,
-          meta: `${exp.location}  ·  ${exp.period}`,
-          deliverable: exp.keyDeliverable,
-          bullets:
-            exp.responsibilities.length > 0
-              ? exp.responsibilities.slice(0, 4)
-              : [exp.summary],
-          logoSrc: exp.logo?.src,
-          photos: tirtaPhotos,
-        },
-        secondary: {
-          org: ipbAsdosExp.organization,
-          role: `${ipbAsdosExp.role} · ${
-            isEn
-              ? ipbAsdosExp.type === 'Magang'
-                ? 'Internship'
-                : 'Work Experience'
-              : ipbAsdosExp.type
-          }`,
-          meta: `${ipbAsdosExp.location}  ·  ${ipbAsdosExp.period}`,
-          bullets:
-            ipbAsdosExp.responsibilities.length > 0
-              ? ipbAsdosExp.responsibilities.slice(0, 3)
-              : [ipbAsdosExp.summary],
-          logoSrc: ipbAsdosExp.logo?.src,
-        },
-      });
-      continue;
-    }
-
+  // 3. DYNAMIC EXPERIENCE SLIDES (Every included role gets its own full feature slide)
+  for (const exp of deckExperiences) {
     const roleTypeLabel = isEn
       ? exp.type === 'Magang'
         ? 'INTERNSHIP EXPERIENCE'
@@ -482,13 +486,13 @@ function buildDynamicPortfolioDeck(
       meta: `${exp.location}  ·  ${exp.period}`,
       badge: exp.isCurrent ? (isEn ? 'ACTIVE' : 'AKTIF') : undefined,
       deliverableLabel: isEn ? 'Key Deliverable' : 'Keluaran Utama',
-      deliverable: exp.keyDeliverable || exp.summary,
-      summary: exp.summary,
+      deliverable: sanitizeDeckText(exp.keyDeliverable || exp.summary),
+      summary: sanitizeDeckText(exp.summary),
       bullets:
         exp.responsibilities.length > 0
-          ? exp.responsibilities.slice(0, 4)
+          ? exp.responsibilities.slice(0, 4).map(sanitizeDeckText)
           : exp.summary
-          ? [exp.summary]
+          ? [sanitizeDeckText(exp.summary)]
           : [],
       appliedSkills: exp.appliedSkills.slice(0, 8),
       logoSrc: exp.logo?.src,
@@ -568,10 +572,10 @@ function buildDynamicPortfolioDeck(
           .join('  ·  '),
         bullets:
           proj.details.length > 0
-            ? proj.details.slice(0, 3)
-            : [proj.summary],
+            ? proj.details.slice(0, 3).map(sanitizeDeckText)
+            : [sanitizeDeckText(proj.summary)],
         impactLabel: isEn ? 'Outcome & Impact' : 'Dampak & Keluaran',
-        impact: proj.impact || proj.summary,
+        impact: sanitizeDeckText(proj.impact || proj.summary),
         photos: photos3.slice(0, 3),
       });
     } else {
@@ -592,14 +596,14 @@ function buildDynamicPortfolioDeck(
         meta: [proj.appliedSkills.slice(0, 3).join('  ·  '), proj.year]
           .filter(Boolean)
           .join('  ·  '),
-        summary: proj.summary,
+        summary: sanitizeDeckText(proj.summary),
         bullets:
           proj.details.length > 0
-            ? proj.details.slice(0, 3)
-            : [proj.summary],
+            ? proj.details.slice(0, 3).map(sanitizeDeckText)
+            : [sanitizeDeckText(proj.summary)],
         appliedSkills: proj.appliedSkills.slice(0, 8),
         impactLabel: isEn ? 'Key Result' : 'Hasil Utama',
-        impact: proj.impact || proj.summary,
+        impact: sanitizeDeckText(proj.impact || proj.summary),
         photos: photos2,
       });
     }
@@ -616,12 +620,16 @@ function buildDynamicPortfolioDeck(
           ? data.projects.find((p) => p.id === prog.linkedProjectId)
           : undefined;
 
+        const filteredProgPhotos = (prog.photos ?? []).filter(
+          (ph) => ph.src && !isExcludedDeckPhoto(ph.src)
+        );
         const rawPhotos =
-          prog.photos && prog.photos.length > 0
-            ? prog.photos.slice(0, 2).map((ph) => ({
+          filteredProgPhotos.length > 0
+            ? filteredProgPhotos.slice(0, 2).map((ph) => ({
                 src: ph.src,
-                caption: ph.caption,
+                caption: sanitizeDeckText(ph.caption),
                 fit: ph.isDocument ? ('contain' as const) : ('cover' as const),
+                focusY: ph.isDocument ? undefined : getPhotoFocusY(ph.src),
               }))
             : linkedProj
             ? pickProjectPhotos(linkedProj, 2)
@@ -629,9 +637,9 @@ function buildDynamicPortfolioDeck(
 
         const bullets =
           linkedProj && linkedProj.details.length > 0
-            ? linkedProj.details.slice(0, 2)
+            ? linkedProj.details.slice(0, 2).map(sanitizeDeckText)
             : prog.focus
-            ? [prog.focus]
+            ? [sanitizeDeckText(prog.focus)]
             : [];
 
         return {
@@ -640,7 +648,7 @@ function buildDynamicPortfolioDeck(
             prog.role ||
             (isEn ? 'Program Committee' : 'Kepanitiaan Program'),
           year: prog.year,
-          summary: linkedProj?.summary || prog.focus,
+          summary: sanitizeDeckText(linkedProj?.summary || prog.focus),
           bullets,
           photos: rawPhotos,
         };
@@ -767,7 +775,10 @@ function buildDynamicPortfolioDeck(
       { label: 'Instagram', value: data.profile.instagramHandle },
     ],
     location: `${data.profile.shortLocation}, Indonesia`,
-    monogram: getMonogram(data.profile.fullName),
+    crestLogoSrc: '/assets/aistudio/logo_ipb_nobg.png',
+    focusAreas: isEn
+      ? ['HSE / OHS', 'Water Treatment', 'GIS Mapping']
+      : ['HSE / K3', 'Water Treatment', 'Pemetaan GIS'],
   });
 
   const safeSlugName = data.profile.fullName

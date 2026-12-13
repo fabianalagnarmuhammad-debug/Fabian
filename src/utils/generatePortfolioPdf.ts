@@ -62,7 +62,7 @@ async function preparePdfImage(
   src: string | undefined,
   boxWIn: number,
   boxHIn: number,
-  opts?: { fit?: 'cover' | 'contain'; preservePng?: boolean; dpi?: number }
+  opts?: { fit?: 'cover' | 'contain'; preservePng?: boolean; dpi?: number; focusY?: number }
 ): Promise<PreparedPdfImage | null> {
   if (!src) return null;
   const fit = opts?.fit ?? 'cover';
@@ -97,7 +97,8 @@ async function preparePdfImage(
         sx = (natW - sw) / 2;
       } else {
         sh = natW / boxRatio;
-        sy = (natH - sh) / 2;
+        const focusY = opts?.focusY ?? 0.5;
+        sy = Math.max(0, Math.min(natH - sh, (natH - sh) * focusY));
       }
 
       const canvas = document.createElement('canvas');
@@ -357,6 +358,7 @@ async function drawEditorialPhotoPdf(
     const prep = await preparePdfImage(photo.src, innerW, innerH, {
       fit: 'cover',
       dpi: 150,
+      focusY: photo.focusY,
     });
     if (prep) {
       doc.addImage(prep.dataUrl, prep.format, box.x + pad, box.y + pad, innerW, innerH);
@@ -469,9 +471,9 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
   drawFillRect(doc, 0, 0, 13.333, 7.5, RGB_C.CANVAS);
 
   // Layer 1: Right Rich Royal Navy Panel
-  drawFillRect(doc, 6.15, 0, 7.183, 7.5, RGB_C.PANEL);
-  drawStrokeRect(doc, 6.45, 0.34, 6.54, 5.75, RGB_C.HAIRLINE, 0.9);
-  drawFillRect(doc, 6.14, 0, 0.035, 7.5, RGB_C.ACCENT_BRIGHT);
+  drawFillRect(doc, 5.75, 0, 7.583, 7.5, RGB_C.PANEL);
+  drawStrokeRect(doc, 6.02, 0.34, 7.0, 5.62, RGB_C.HAIRLINE, 0.9);
+  drawFillRect(doc, 5.74, 0, 0.035, 7.5, RGB_C.ACCENT_BRIGHT);
 
   // Institutional Stamp top-right
   drawWrappedText(doc, s.institutionStamp, {
@@ -487,9 +489,9 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
 
   // Subtle Monumental Backdrop Word BEHIND portrait
   drawWrappedText(doc, 'PORTFOLIO', {
-    x: 6.4,
-    y: 0.86,
-    w: 6.65,
+    x: 6.05,
+    y: 0.84,
+    w: 6.95,
     font: 'times',
     style: 'bold',
     sizePt: 64,
@@ -498,12 +500,12 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
     maxLines: 1,
   });
 
-  // Layer 2: MASSIVE OVERLAPPING GRADUATION PORTRAIT (transparent PNG!)
+  // Layer 2: FULL UNCLIPPED GRADUATION PORTRAIT RESTING FLUSH ON BOTTOM RIBBON
   await drawContainedImage(doc, s.portraitSrc, {
-    x: 4.58,
-    y: 1.24,
-    w: 8.75,
-    h: 4.98,
+    x: 5.15,
+    y: 1.49,
+    w: 7.86,
+    h: 4.47,
     preservePng: true,
     alignBottom: true,
     dpi: 170,
@@ -513,14 +515,14 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
   drawWrappedText(doc, s.editionLabel.toUpperCase(), {
     x: 0.62,
     y: 0.36,
-    w: 3.3,
+    w: 3.05,
     sizePt: 8.4,
     style: 'bold',
     color: RGB_C.AZURE,
     maxLines: 1,
   });
   drawWrappedText(doc, s.periodLabel, {
-    x: 3.9,
+    x: 3.55,
     y: 0.36,
     w: 1.85,
     sizePt: 8.4,
@@ -528,12 +530,12 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
     align: 'right',
     maxLines: 1,
   });
-  drawLine(doc, 0.62, 0.66, 5.74, 0.66, RGB_C.HAIRLINE, 0.8);
+  drawLine(doc, 0.62, 0.66, 5.4, 0.66, RGB_C.HAIRLINE, 0.8);
 
   drawWrappedText(doc, s.disciplineKicker, {
     x: 0.62,
     y: 0.96,
-    w: 4.6,
+    w: 4.2,
     sizePt: 8.6,
     style: 'bold',
     color: RGB_C.AZURE,
@@ -548,10 +550,10 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
   nameY = drawWrappedText(doc, line1, {
     x: 0.62,
     y: nameY,
-    w: 4.45,
+    w: 4.18,
     font: 'times',
     style: 'bold',
-    sizePt: 34,
+    sizePt: 32,
     color: RGB_C.WHITE,
     lineHeightFactor: 1.05,
     maxLines: 1,
@@ -560,10 +562,10 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
     nameY = drawWrappedText(doc, `${line2},`, {
       x: 0.62,
       y: nameY,
-      w: 4.45,
+      w: 4.18,
       font: 'times',
       style: 'bold',
-      sizePt: 34,
+      sizePt: 32,
       color: RGB_C.WHITE,
       lineHeightFactor: 1.05,
       maxLines: 1,
@@ -572,22 +574,22 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
   drawWrappedText(doc, s.degree, {
     x: 0.62,
     y: nameY,
-    w: 4.45,
+    w: 4.18,
     font: 'times',
     style: 'italic',
-    sizePt: 32,
+    sizePt: 30,
     color: RGB_C.AZURE,
     lineHeightFactor: 1.08,
     maxLines: 1,
   });
 
-  drawLine(doc, 0.62, 3.22, 1.44, 3.22, RGB_C.ACCENT_BRIGHT, 2.2);
+  drawLine(doc, 0.62, 3.2, 1.44, 3.2, RGB_C.ACCENT_BRIGHT, 2.2);
 
   drawWrappedText(doc, s.subtitle, {
     x: 0.62,
-    y: 3.4,
-    w: 4.25,
-    sizePt: 10.6,
+    y: 3.38,
+    w: 4.12,
+    sizePt: 10.4,
     style: 'bold',
     color: RGB_C.WHITE,
     lineHeightFactor: 1.24,
@@ -596,9 +598,9 @@ async function renderCoverPdf(doc: jsPDF, s: CoverSlide) {
 
   drawWrappedText(doc, s.tagline, {
     x: 0.62,
-    y: 4.02,
-    w: 4.05,
-    sizePt: 9.6,
+    y: 4.0,
+    w: 4.02,
+    sizePt: 9.5,
     color: RGB_C.BODY,
     lineHeightFactor: 1.34,
     maxLines: 5,
@@ -1604,7 +1606,7 @@ async function renderCredentialsSkillsPdf(
   });
 }
 
-function renderClosingPdf(doc: jsPDF, s: ClosingSlide, lang: Language) {
+async function renderClosingPdf(doc: jsPDF, s: ClosingSlide, lang: Language) {
   drawFillRect(doc, 0, 0, 13.333, 7.5, RGB_C.DEEP);
   drawFillRect(doc, 9.05, 0, 4.283, 7.5, RGB_C.PANEL);
   drawFillRect(doc, 9.04, 0, 0.035, 7.5, RGB_C.ACCENT_BRIGHT);
@@ -1681,20 +1683,26 @@ function renderClosingPdf(doc: jsPDF, s: ClosingSlide, lang: Language) {
     maxLines: 1,
   });
 
-  drawFillRect(doc, 10.66, 2.38, 1.06, 1.06, RGB_C.CANVAS, {
-    color: RGB_C.AZURE,
-    widthPt: 1.3,
-  });
-  drawWrappedText(doc, s.monogram, {
-    x: 10.66,
-    y: 2.72,
-    w: 1.06,
-    font: 'times',
-    style: 'bold',
-    sizePt: 22,
-    color: RGB_C.WHITE,
-    align: 'center',
-    maxLines: 1,
+  // Circular IPB University Crest Medallion (replaces monogram box)
+  const cx = 11.19;
+  const cy = 2.79;
+  doc.setFillColor(...RGB_C.PANEL_ALT);
+  doc.setDrawColor(...RGB_C.HAIRLINE);
+  doc.setLineWidth(0.85 / 72);
+  doc.circle(cx, cy, 0.69, 'FD');
+
+  doc.setFillColor(...RGB_C.CANVAS);
+  doc.setDrawColor(...RGB_C.AZURE);
+  doc.setLineWidth(1.2 / 72);
+  doc.circle(cx, cy, 0.61, 'FD');
+
+  await drawContainedImage(doc, s.crestLogoSrc, {
+    x: cx - 0.47,
+    y: cy - 0.47,
+    w: 0.94,
+    h: 0.94,
+    preservePng: true,
+    dpi: 180,
   });
 
   drawWrappedText(doc, s.subtitle, {
@@ -1729,6 +1737,19 @@ function renderClosingPdf(doc: jsPDF, s: ClosingSlide, lang: Language) {
     align: 'center',
     maxLines: 1,
   });
+  if (s.focusAreas.length > 0) {
+    drawLine(doc, 9.65, 5.34, 12.75, 5.34, RGB_C.HAIRLINE, 0.75);
+    drawWrappedText(doc, s.focusAreas.join('  ·  ').toUpperCase(), {
+      x: 9.45,
+      y: 5.48,
+      w: 3.5,
+      sizePt: 7.8,
+      style: 'bold',
+      color: RGB_C.ICE,
+      align: 'center',
+      maxLines: 2,
+    });
+  }
   drawWrappedText(doc, s.location, {
     x: 9.45,
     y: 6.42,
@@ -1801,7 +1822,7 @@ export async function generatePortfolioPdfBlob(
         await renderCredentialsSkillsPdf(doc, deck, slideData, slideNum, total);
         break;
       case 'closing':
-        renderClosingPdf(doc, slideData, deck.lang);
+        await renderClosingPdf(doc, slideData, deck.lang);
         break;
     }
   }

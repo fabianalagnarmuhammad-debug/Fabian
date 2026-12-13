@@ -31,10 +31,41 @@ const nodeImageResolver: PptxImageResolver = async (webPath, opts) => {
   const keepPng = opts?.preservePng ?? isPng;
   const outExt = keepPng ? '.png' : '.jpg';
   const safeBase = rel.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const outPath = path.join(CACHE_DIR, `${safeBase}_${maxDim}${outExt}`);
+  const cropTag =
+    opts?.cropRatio && opts.cropRatio > 0
+      ? `_cr${Math.round(opts.cropRatio * 100)}_fy${Math.round((opts.focusY ?? 0.5) * 100)}`
+      : '';
+  const outPath = path.join(CACHE_DIR, `${safeBase}_${maxDim}${cropTag}${outExt}`);
 
   if (!fs.existsSync(outPath)) {
-    const args = [srcPath, '-auto-orient', '-strip', '-resize', `${maxDim}x${maxDim}>`];
+    const args = [srcPath, '-auto-orient', '-strip'];
+
+    if (opts?.cropRatio && opts.cropRatio > 0) {
+      const dimsOut = execFileSync(
+        'convert',
+        [srcPath, '-auto-orient', '-format', '%w %h', 'info:'],
+        { encoding: 'utf8' }
+      ).trim();
+      const [natW, natH] = dimsOut.split(/\s+/).map(Number);
+      if (natW > 0 && natH > 0) {
+        const imgRatio = natW / natH;
+        let sw = natW;
+        let sh = natH;
+        let sx = 0;
+        let sy = 0;
+        if (imgRatio > opts.cropRatio) {
+          sw = Math.round(natH * opts.cropRatio);
+          sx = Math.round((natW - sw) / 2);
+        } else {
+          sh = Math.round(natW / opts.cropRatio);
+          const focusY = opts.focusY ?? 0.5;
+          sy = Math.max(0, Math.min(natH - sh, Math.round((natH - sh) * focusY)));
+        }
+        args.push('-crop', `${sw}x${sh}+${sx}+${sy}`, '+repage');
+      }
+    }
+
+    args.push('-resize', `${maxDim}x${maxDim}>`);
     if (!keepPng) {
       args.push('-quality', '86');
     }
