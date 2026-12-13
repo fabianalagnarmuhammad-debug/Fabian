@@ -16,6 +16,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Sparkles,
   Trash2,
   Upload,
   User,
@@ -44,6 +45,7 @@ import {
   revokeLocalPreviewUrl,
   StoredProjectAsset,
 } from '../utils/projectAssetManager';
+import { generateAiImageMetadata } from '../utils/aiImageHelper';
 
 type EditorTab =
   | 'profile'
@@ -122,6 +124,7 @@ export function OwnerEditorModal() {
   const [processingProjectImageId, setProcessingProjectImageId] = useState<string | null>(null);
   const [expandedCourseKey, setExpandedCourseKey] = useState<string | null>(null);
   const [processingCourseImageKey, setProcessingCourseImageKey] = useState<string | null>(null);
+  const [aiBusyKey, setAiBusyKey] = useState<string | null>(null);
 
   // Sync draft when modal opens or locale switches
   useEffect(() => {
@@ -435,6 +438,189 @@ export function OwnerEditorModal() {
         };
       }),
     }));
+  };
+
+  const handleAiFillNewProject = async () => {
+    if (!newProjectForm.imageUrl.trim()) {
+      const msg = 'Unggah gambar proyek terlebih dahulu agar AI bisa membuat judul dan deskripsi otomatis.';
+      setStatusMessage({ type: 'error', text: msg });
+      toast.warning('Gambar belum tersedia', msg);
+      return;
+    }
+    setStatusMessage(null);
+    setAiBusyKey('new-project');
+    try {
+      const suggestion = await generateAiImageMetadata({
+        imageSrc: newProjectForm.imageUrl,
+        locale: editLocale,
+        targetType: 'project-cover',
+        contextTitle: newProjectForm.title,
+      });
+      setNewProjectForm((prev) => ({
+        ...prev,
+        title: suggestion.title || prev.title,
+        description: suggestion.description || prev.description,
+      }));
+      const msg = 'Judul & deskripsi proyek berhasil diisi otomatis oleh AI. Anda tetap dapat mengeditnya.';
+      setStatusMessage({ type: 'success', text: msg });
+      toast.success('Diisi otomatis oleh AI', msg);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Gagal mengisi otomatis dengan AI.';
+      setStatusMessage({ type: 'error', text: errMsg });
+      toast.error('Gagal mengisi otomatis', errMsg);
+    } finally {
+      setAiBusyKey(null);
+    }
+  };
+
+  const handleAiFillProjectSummary = async (projectIndex: number, projId: string, imageSrc: string, contextTitle: string) => {
+    if (!imageSrc.trim()) return;
+    const key = `proj-cover-${projId}`;
+    setStatusMessage(null);
+    setAiBusyKey(key);
+    try {
+      const suggestion = await generateAiImageMetadata({
+        imageSrc,
+        locale: editLocale,
+        targetType: 'project-cover',
+        contextTitle,
+      });
+      updateDraft((d) => ({
+        ...d,
+        projects: d.projects.map((item, i) =>
+          i === projectIndex
+            ? {
+                ...item,
+                summary: suggestion.description || suggestion.title || item.summary,
+              }
+            : item
+        ),
+      }));
+      const msg = 'Ringkasan proyek berhasil diisi otomatis oleh AI.';
+      setStatusMessage({ type: 'success', text: msg });
+      toast.success('Ringkasan diisi AI', msg);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Gagal mengisi ringkasan otomatis.';
+      setStatusMessage({ type: 'error', text: errMsg });
+      toast.error('Gagal mengisi otomatis', errMsg);
+    } finally {
+      setAiBusyKey(null);
+    }
+  };
+
+  const handleAiFillProjectPhoto = async (
+    projectIndex: number,
+    photoIndex: number,
+    imageSrc: string,
+    projectTitle: string
+  ) => {
+    if (!imageSrc.trim()) {
+      const msg = 'Unggah gambar atau isi path aset lokal terlebih dahulu sebelum memakai AI.';
+      setStatusMessage({ type: 'error', text: msg });
+      toast.warning('Gambar belum tersedia', msg);
+      return;
+    }
+    const key = `proj-photo-${projectIndex}-${photoIndex}`;
+    setStatusMessage(null);
+    setAiBusyKey(key);
+    try {
+      const suggestion = await generateAiImageMetadata({
+        imageSrc,
+        locale: editLocale,
+        targetType: 'project-photo',
+        contextTitle: projectTitle,
+      });
+      const captionText = suggestion.title || suggestion.description;
+      updateDraft((d) => ({
+        ...d,
+        projects: d.projects.map((item, i) =>
+          i === projectIndex && item.evidencePhotos
+            ? {
+                ...item,
+                evidencePhotos: item.evidencePhotos.map((ph, j) =>
+                  j === photoIndex ? { ...ph, caption: captionText || ph.caption } : ph
+                ),
+              }
+            : item
+        ),
+      }));
+      const msg = 'Keterangan foto proyek berhasil diisi otomatis oleh AI.';
+      setStatusMessage({ type: 'success', text: msg });
+      toast.success('Keterangan diisi AI', msg);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Gagal membuat keterangan foto dengan AI.';
+      setStatusMessage({ type: 'error', text: errMsg });
+      toast.error('Gagal mengisi otomatis', errMsg);
+    } finally {
+      setAiBusyKey(null);
+    }
+  };
+
+  const handleAiFillCoursePhoto = async (
+    semIndex: number,
+    courseIndex: number,
+    docIdx: number,
+    snapIdx: number,
+    imageSrc: string,
+    courseName: string
+  ) => {
+    if (!imageSrc.trim()) {
+      const msg = 'Unggah foto atau isi path aset lokal terlebih dahulu sebelum memakai AI.';
+      setStatusMessage({ type: 'error', text: msg });
+      toast.warning('Gambar belum tersedia', msg);
+      return;
+    }
+    const key = `course-photo-${semIndex}-${courseIndex}-${docIdx}-${snapIdx}`;
+    setStatusMessage(null);
+    setAiBusyKey(key);
+    try {
+      const suggestion = await generateAiImageMetadata({
+        imageSrc,
+        locale: editLocale,
+        targetType: 'course-photo',
+        contextTitle: courseName,
+      });
+      updateDraft((d) => ({
+        ...d,
+        coursework: d.coursework.map((sem, sIdx) => {
+          if (sIdx !== semIndex) return sem;
+          return {
+            ...sem,
+            courses: sem.courses.map((c, j) => {
+              if (j !== courseIndex || !c.documents) return c;
+              return {
+                ...c,
+                documents: c.documents.map((doc, dI) =>
+                  dI === docIdx
+                    ? {
+                        ...doc,
+                        proofSnapshots: (doc.proofSnapshots ?? []).map((s, sI) =>
+                          sI === snapIdx
+                            ? {
+                                ...s,
+                                label: suggestion.title || s.label,
+                                caption: suggestion.description || s.caption,
+                              }
+                            : s
+                        ),
+                      }
+                    : doc
+                ),
+              };
+            }),
+          };
+        }),
+      }));
+      const msg = 'Judul & deskripsi gambar mata kuliah berhasil diisi otomatis oleh AI.';
+      setStatusMessage({ type: 'success', text: msg });
+      toast.success('Judul & deskripsi diisi AI', msg);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Gagal membuat judul/deskripsi dengan AI.';
+      setStatusMessage({ type: 'error', text: errMsg });
+      toast.error('Gagal mengisi otomatis', errMsg);
+    } finally {
+      setAiBusyKey(null);
+    }
   };
 
   const handleAddNewProjectSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -1369,9 +1555,30 @@ export function OwnerEditorModal() {
                     </div>
 
                     <div>
-                      <label className={LABEL_CLS} htmlFor="new-project-description">
-                        Deskripsi Proyek *
-                      </label>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300" htmlFor="new-project-description">
+                          Deskripsi Proyek *
+                        </label>
+                        {newProjectForm.imageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => void handleAiFillNewProject()}
+                            disabled={aiBusyKey === 'new-project' || isProcessingNewProjectImage}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/12 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-400/30 text-[10.5px] font-bold cursor-pointer disabled:opacity-50 transition-colors"
+                          >
+                            {aiBusyKey === 'new-project' ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3" />
+                            )}
+                            <span>
+                              {aiBusyKey === 'new-project'
+                                ? 'Menganalisis gambar...'
+                                : 'Isi Judul & Deskripsi (AI)'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
                       <textarea
                         id="new-project-description"
                         required
@@ -1814,6 +2021,32 @@ export function OwnerEditorModal() {
                               Tampil berdampingan dengan deskripsi di kartu & detail proyek.
                             </p>
                           </div>
+                          {proj.imageUrl && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleAiFillProjectSummary(
+                                  idx,
+                                  proj.id,
+                                  proj.imageUrl ?? '',
+                                  proj.title
+                                )
+                              }
+                              disabled={aiBusyKey === `proj-cover-${proj.id}`}
+                              className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/12 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-400/30 text-[10.5px] font-bold cursor-pointer disabled:opacity-50 shrink-0 transition-colors"
+                            >
+                              {aiBusyKey === `proj-cover-${proj.id}` ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Sparkles className="w-3 h-3" />
+                              )}
+                              <span>
+                                {aiBusyKey === `proj-cover-${proj.id}`
+                                  ? 'Menganalisis...'
+                                  : 'Isi Ringkasan AI'}
+                              </span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -2065,9 +2298,37 @@ export function OwnerEditorModal() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                   <div className="sm:col-span-2">
-                                    <label className={LABEL_CLS}>
-                                      Deskripsi Singkat / Keterangan Foto
-                                    </label>
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                        Deskripsi Singkat / Keterangan Foto
+                                      </label>
+                                      {photo.src && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            void handleAiFillProjectPhoto(
+                                              idx,
+                                              pIdx,
+                                              photo.src,
+                                              proj.title || proj.shortTitle
+                                            )
+                                          }
+                                          disabled={aiBusyKey === `proj-photo-${idx}-${pIdx}`}
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/12 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-400/30 text-[10.5px] font-bold cursor-pointer disabled:opacity-50 transition-colors"
+                                        >
+                                          {aiBusyKey === `proj-photo-${idx}-${pIdx}` ? (
+                                            <Loader2 className="w-3 h-3 animate-spin" />
+                                          ) : (
+                                            <Sparkles className="w-3 h-3" />
+                                          )}
+                                          <span>
+                                            {aiBusyKey === `proj-photo-${idx}-${pIdx}`
+                                              ? 'Mengisi...'
+                                              : 'Isi Otomatis AI'}
+                                          </span>
+                                        </button>
+                                      )}
+                                    </div>
                                     <input
                                       className={INPUT_CLS}
                                       placeholder="Contoh: Survei lapangan & pengambilan sampel kualitas air"
@@ -2901,9 +3162,44 @@ export function OwnerEditorModal() {
 
                                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                             <div className={isDataUrl ? 'sm:col-span-2' : ''}>
-                                              <label className={LABEL_CLS}>
-                                                Judul / Keterangan Gambar
-                                              </label>
+                                              <div className="flex items-center justify-between gap-2 mb-1">
+                                                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                  Judul / Keterangan Gambar
+                                                </label>
+                                                {snap.imageSrc && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      void handleAiFillCoursePhoto(
+                                                        selectedSemIndex,
+                                                        cIdx,
+                                                        docIdx,
+                                                        snapIdx,
+                                                        snap.imageSrc ?? '',
+                                                        course.name
+                                                      )
+                                                    }
+                                                    disabled={
+                                                      aiBusyKey ===
+                                                      `course-photo-${selectedSemIndex}-${cIdx}-${docIdx}-${snapIdx}`
+                                                    }
+                                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/12 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-400/30 text-[10.5px] font-bold cursor-pointer disabled:opacity-50 transition-colors"
+                                                  >
+                                                    {aiBusyKey ===
+                                                    `course-photo-${selectedSemIndex}-${cIdx}-${docIdx}-${snapIdx}` ? (
+                                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                                    ) : (
+                                                      <Sparkles className="w-3 h-3" />
+                                                    )}
+                                                    <span>
+                                                      {aiBusyKey ===
+                                                      `course-photo-${selectedSemIndex}-${cIdx}-${docIdx}-${snapIdx}`
+                                                        ? 'Mengisi...'
+                                                        : 'Isi Otomatis AI'}
+                                                    </span>
+                                                  </button>
+                                                )}
+                                              </div>
                                               <input
                                                 className={INPUT_CLS}
                                                 placeholder="Contoh: Praktikum Analisis Kualitas Air"
@@ -2991,6 +3287,50 @@ export function OwnerEditorModal() {
                                                 />
                                               </div>
                                             )}
+                                            <div className="sm:col-span-2">
+                                              <label className={LABEL_CLS}>
+                                                Deskripsi Singkat (opsional)
+                                              </label>
+                                              <input
+                                                className={INPUT_CLS}
+                                                placeholder="Deskripsi singkat isi gambar atau kegiatan praktikum..."
+                                                value={snap.caption}
+                                                onChange={(e) =>
+                                                  updateDraft((d) => ({
+                                                    ...d,
+                                                    coursework: d.coursework.map((sem, sIdx) => {
+                                                      if (sIdx !== selectedSemIndex) return sem;
+                                                      return {
+                                                        ...sem,
+                                                        courses: sem.courses.map((c, j) => {
+                                                          if (j !== cIdx || !c.documents) return c;
+                                                          return {
+                                                            ...c,
+                                                            documents: c.documents.map((doc, dI) =>
+                                                              dI === docIdx
+                                                                ? {
+                                                                    ...doc,
+                                                                    proofSnapshots: (
+                                                                      doc.proofSnapshots ?? []
+                                                                    ).map((s, sI) =>
+                                                                      sI === snapIdx
+                                                                        ? {
+                                                                            ...s,
+                                                                            caption: e.target.value,
+                                                                          }
+                                                                        : s
+                                                                    ),
+                                                                  }
+                                                                : doc
+                                                            ),
+                                                          };
+                                                        }),
+                                                      };
+                                                    }),
+                                                  }))
+                                                }
+                                              />
+                                            </div>
                                           </div>
                                         </div>
                                       );

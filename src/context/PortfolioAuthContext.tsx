@@ -594,7 +594,19 @@ export function PortfolioAuthProvider({ children }: { children: ReactNode }) {
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         return false;
       }
-      setAuthError('Login Google gagal atau diblokir browser. Pastikan popup diizinkan.');
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Domain "${window.location.hostname}" belum terdaftar di Authorized Domains pada Firebase Authentication.`
+        );
+        return false;
+      }
+      if (code === 'auth/popup-blocked') {
+        setAuthError('Popup login Google diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.');
+        return false;
+      }
+      setAuthError(
+        `Login Google gagal (${code || 'error tidak diketahui'}). Pastikan popup diizinkan dan domain sudah terdaftar di Firebase.`
+      );
       return false;
     }
   }, []);
