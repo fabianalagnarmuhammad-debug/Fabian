@@ -18,6 +18,10 @@ export interface SecurityTestCase {
 }
 
 export const OWNER_EMAIL = 'fabianalagnarmuhammad@gmail.com';
+export const OWNER_EMAILS = [
+  'fabianalagnarmuhammad@gmail.com',
+  'alagnarfabian@gmail.com',
+] as const;
 
 export const DIRTY_DOZEN_TESTS: SecurityTestCase[] = [
   {

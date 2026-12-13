@@ -28,10 +28,13 @@ service cloud.firestore {
       return resource.data;
     }
 
-    // Strictly locks ALL write/delete operations to the verified portfolio owner
+    // Strictly locks ALL write/delete operations to the verified portfolio owner accounts
     function isOwnerAdmin() {
       return isSignedIn() &&
-        request.auth.token.email == 'fabianalagnarmuhammad@gmail.com' &&
+        request.auth.token.email in [
+          'fabianalagnarmuhammad@gmail.com',
+          'alagnarfabian@gmail.com'
+        ] &&
         request.auth.token.email_verified == true;
     }
 

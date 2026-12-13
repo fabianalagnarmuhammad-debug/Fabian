@@ -53,6 +53,10 @@ export function revokeLocalPreviewUrl(url: string | null | undefined) {
  * for assignment to Project.imageUrl or Project.evidencePhotos.
  */
 export async function processAndStoreProjectAsset(file: File): Promise<StoredProjectAsset> {
+  const lowerName = file.name.toLowerCase();
+  if (lowerName.endsWith('.heic') || lowerName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif') {
+    throw new Error('Format HEIC/HEIF tidak didukung langsung oleh browser. Ubah gambar ke JPG, PNG, atau WebP terlebih dahulu.');
+  }
   if (!file.type.startsWith('image/')) {
     throw new Error('File harus berupa gambar (JPG, PNG, atau WebP).');
   }
@@ -62,7 +66,8 @@ export async function processAndStoreProjectAsset(file: File): Promise<StoredPro
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      el.onerror = () =>
+        reject(new Error('Gagal membaca file gambar. Pastikan formatnya JPG, PNG, atau WebP yang valid.'));
       el.src = objectUrl;
     });
 

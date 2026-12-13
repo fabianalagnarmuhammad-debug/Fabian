@@ -488,6 +488,7 @@ export function CourseDocumentsModal({
   const isSoilCourse = /ilmu tanah|soil science/i.test(courseName);
   const isMicroCourse = /mikrobiologi|microbiology/i.test(courseName);
   const isEnvSciCourse = /ilmu lingkungan|environmental science/i.test(courseName);
+  const isLawCourse = /kebijakan dan hukum|environmental law/i.test(courseName);
   const overviewHeading = isCsrCourse
     ? lang === 'en'
       ? 'CSR Field Survey, Questionnaire Design & Mining Sector Study'
@@ -510,8 +511,8 @@ export function CourseDocumentsModal({
               : 'Praktikum Haemocytometer, Pengamatan Kapang, Uji Proteolitik/Lipolitik & Uji MPN'
             : isEnvSciCourse
               ? lang === 'en'
-                ? 'Composting & Soil Meter, Plant Bioassay, Field Water Quality, Microscopy & Titration Labs'
-                : 'Praktikum Pengomposan, Respon Tanaman Uji, Kualitas Air Lapangan, Mikroskopis & Titrasi'
+                ? 'Waste Bank Initiative, Composting & Soil Meter, Plant Bioassay, Field Water Quality, Microscopy & Titration'
+                : 'Aksi Bank Sampah, Pengomposan, Respon Tanaman Uji, Kualitas Air Lapangan, Mikroskopis & Titrasi'
               : isInstCourse
         ? lang === 'en'
           ? 'Noise Monitoring (SLM), Salinity–EC Lab & Spectrophotometry Report'
@@ -528,9 +529,13 @@ export function CourseDocumentsModal({
               ? lang === 'en'
                 ? 'English Class, Self Introduction & Grammar Structure'
                 : 'Perkuliahan Kelas, Self Introduction & Latihan Structure'
-              : lang === 'en'
-                ? 'Environmental Law Case Studies, B3 Sanctions, Wildlife & PROPER'
-                : 'Kajian Sanksi Limbah B3, Perlindungan Satwa, Kasus Tumpahan Minyak & PROPER KLHK';
+              : isLawCourse
+                ? lang === 'en'
+                  ? 'Environmental Law Case Studies, B3 Sanctions, Wildlife & PROPER'
+                  : 'Kajian Sanksi Limbah B3, Perlindungan Satwa, Kasus Tumpahan Minyak & PROPER KLHK'
+                : documents.length === 1 && documents[0].title
+                  ? documents[0].title
+                  : courseName;
   const activeLightboxSnap =
     lightboxIdx !== null ? unifiedSnapshots[lightboxIdx] ?? null : null;
 
@@ -574,13 +579,17 @@ export function CourseDocumentsModal({
                         ? lang === 'en'
                           ? `${documents.length} Activities · ${unifiedSnapshots.length} Photos & Slides`
                           : `${documents.length} Kegiatan · ${unifiedSnapshots.length} Foto & Slide`
-                        : !hasPdfFiles
+                        : isLawCourse
                           ? lang === 'en'
                             ? `${documents.length} Case Studies · ${unifiedSnapshots.length} Presentation Slides`
                             : `${documents.length} Topik Kajian · ${unifiedSnapshots.length} Slide Presentasi`
-                          : lang === 'en'
-                            ? `${documents.length} Activities · ${unifiedSnapshots.length} Previews`
-                            : `${documents.length} Kegiatan · ${unifiedSnapshots.length} Cuplikan`}
+                          : !hasPdfFiles
+                            ? lang === 'en'
+                              ? `${documents.length} Activities · ${unifiedSnapshots.length} Documentation Items`
+                              : `${documents.length} Kegiatan · ${unifiedSnapshots.length} Dokumentasi`
+                            : lang === 'en'
+                              ? `${documents.length} Activities · ${unifiedSnapshots.length} Previews`
+                              : `${documents.length} Kegiatan · ${unifiedSnapshots.length} Cuplikan`}
             </p>
             <h2
               id="course-docs-modal-title"
@@ -621,10 +630,14 @@ export function CourseDocumentsModal({
                       ? lang === 'en'
                         ? 'Course Documentation'
                         : 'Dokumentasi Perkuliahan'
+                    : isLawCourse
+                      ? lang === 'en'
+                        ? 'HD Slide Archive'
+                        : 'Arsip Slide HD'
                       : !hasPdfFiles
                         ? lang === 'en'
-                          ? 'HD Slide Archive'
-                          : 'Arsip Slide HD'
+                          ? 'Course Documentation'
+                          : 'Dokumentasi Mata Kuliah'
                         : lang === 'en'
                           ? 'Verified Archive'
                           : 'Arsip Terverifikasi'}
@@ -885,13 +898,17 @@ export function CourseDocumentsModal({
                                     ? lang === 'en'
                                       ? `Class Documentation & Slides (${unifiedSnapshots.length})`
                                       : `Dokumentasi Kelas & Slide Materi (${unifiedSnapshots.length})`
-                                    : !hasPdfFiles
+                                    : isLawCourse
                                       ? lang === 'en'
                                         ? `Presentation Slides (${unifiedSnapshots.length})`
                                         : `Slide Presentasi (${unifiedSnapshots.length})`
-                                      : lang === 'en'
-                                        ? `Key Document Previews (${unifiedSnapshots.length})`
-                                        : `Cuplikan Bagian Terpenting (${unifiedSnapshots.length})`}
+                                      : !hasPdfFiles
+                                        ? lang === 'en'
+                                          ? `Course Documentation (${unifiedSnapshots.length})`
+                                          : `Dokumentasi Mata Kuliah (${unifiedSnapshots.length})`
+                                        : lang === 'en'
+                                          ? `Key Document Previews (${unifiedSnapshots.length})`
+                                          : `Cuplikan Bagian Terpenting (${unifiedSnapshots.length})`}
                   </h4>
                 </div>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -922,10 +939,10 @@ export function CourseDocumentsModal({
                   >
                     <div
                       className={`relative w-full ${
-                        isInstCourse || isEcologyCourse || isPhysicsCourse || isEcoEnvCourse || isChemCourse || isSoilCourse || isMicroCourse || isEnvSciCourse
-                          ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950/90'
+                        isLawCourse
+                          ? 'aspect-[16/9] bg-slate-950/95'
                           : !hasPdfFiles
-                            ? 'aspect-[16/9] bg-slate-950/95'
+                            ? 'aspect-[4/3] bg-slate-100 dark:bg-slate-950/90'
                             : 'aspect-[16/10] bg-white'
                       } border-b border-slate-200/80 dark:border-white/10 overflow-hidden`}
                     >

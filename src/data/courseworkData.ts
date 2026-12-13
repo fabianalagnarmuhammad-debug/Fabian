@@ -1252,8 +1252,29 @@ const COURSEWORK_ID: SemesterCoursework[] = [
         code: 'LNK1110',
         name: 'Ilmu Lingkungan',
         sks: 3,
-        focus: 'Praktikum pengomposan & soil meter, uji tanaman polybag, kualitas air lapangan, mikroskopis & titrasi.',
+        focus: 'Aksi Bank Sampah SV IPB 59, praktikum pengomposan & soil meter, uji tanaman polybag, kualitas air lapangan, mikroskopis & titrasi.',
         documents: [
+          {
+            id: 'ilmul-bank-sampah',
+            title: 'Kegiatan Bank Sampah Teknik & Manajemen Lingkungan SV IPB 59',
+            subtitle: 'Kampanye Pemilahan & Pengumpulan Sampah Bersih di Kampus Cilibende',
+            category: 'Praktikum',
+            date: 'Maret 2023',
+            pages: 1,
+            src: '',
+            downloadName: '',
+            summary: '',
+            highlights: [],
+            proofSnapshots: [
+              {
+                id: 'ilmul-bank-sampah-foto',
+                label: 'Dokumentasi Kegiatan Bank Sampah Teknik & Manajemen Lingkungan SV IPB 59 (Kampus Cilibende)',
+                caption: '',
+                pageRef: '',
+                imageSrc: '/assets/aistudio/IMG-20230308-WA0031_d16584e3.jpg',
+              },
+            ],
+          },
           {
             id: 'ilmul-pengomposan',
             title: 'Praktikum Pengomposan & Pemantauan Media Tanah',
@@ -2673,8 +2694,29 @@ const COURSEWORK_EN: SemesterCoursework[] = [
         code: 'LNK1110',
         name: 'Environmental Science',
         sks: 3,
-        focus: 'Composting & soil meter monitoring, polybag plant bioassay, field water quality, microscopy & titration.',
+        focus: 'SV IPB 59 Waste Bank initiative, composting & soil meter monitoring, polybag plant bioassay, field water quality, microscopy & titration.',
         documents: [
+          {
+            id: 'ilmul-bank-sampah',
+            title: 'Waste Bank Initiative — Environmental Engineering & Management SV IPB 59',
+            subtitle: 'Clean Waste Sorting & Collection Campaign at Cilibende Campus',
+            category: 'Lab Work',
+            date: 'March 2023',
+            pages: 1,
+            src: '',
+            downloadName: '',
+            summary: '',
+            highlights: [],
+            proofSnapshots: [
+              {
+                id: 'ilmul-bank-sampah-foto',
+                label: 'SV IPB 59 Environmental Engineering & Management Waste Bank Activity (Cilibende Campus)',
+                caption: '',
+                pageRef: '',
+                imageSrc: '/assets/aistudio/IMG-20230308-WA0031_d16584e3.jpg',
+              },
+            ],
+          },
           {
             id: 'ilmul-pengomposan',
             title: 'Composting & Soil Media Monitoring Lab',

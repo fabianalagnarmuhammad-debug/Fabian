@@ -14,6 +14,10 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const OWNER_EMAIL = 'fabianalagnarmuhammad@gmail.com';
+export const OWNER_EMAILS = [
+  'fabianalagnarmuhammad@gmail.com',
+  'alagnarfabian@gmail.com',
+] as const;
 
 export enum OperationType {
   CREATE = 'create',

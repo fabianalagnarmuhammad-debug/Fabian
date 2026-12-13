@@ -22,7 +22,7 @@ import {
   googleProvider,
   handleFirestoreError,
   OperationType,
-  OWNER_EMAIL,
+  OWNER_EMAILS,
 } from '../firebase';
 import {
   CareerMilestone,
@@ -293,36 +293,43 @@ function sanitizeEditablePayload(payload: EditablePortfolioPayload): EditablePor
         .map((c, idx) => {
           const cleanedDocs = (c.documents || [])
             .slice(0, 10)
-            .map((d, dIdx) => ({
-              id: clampStr(d.id, 100) || `doc-${sem.semester}-${idx}-${dIdx}`,
-              title: clampStr(d.title, 200),
-              subtitle: clampStr(d.subtitle, 180),
-              category: clampStr(d.category, 100),
-              date: clampStr(d.date, 40),
-              pages: Number(d.pages) || 1,
-              src: clampStr(d.src, 500),
-              downloadName: clampStr(d.downloadName, 160) || 'document.pdf',
-              summary: clampStr(d.summary, 600),
-              highlights: (d.highlights || [])
-                .map((h) => clampStr(h, 360))
-                .filter(Boolean)
-                .slice(0, 8),
-              ...(Array.isArray(d.proofSnapshots) && d.proofSnapshots.length > 0
-                ? {
-                    proofSnapshots: d.proofSnapshots.slice(0, 20).map((snap, sIdx) => ({
-                      id: clampStr(snap.id, 80) || `snap-${dIdx}-${sIdx}`,
-                      label: clampStr(snap.label, 140),
-                      caption: clampStr(snap.caption, 320),
-                      pageRef: clampStr(snap.pageRef, 40),
-                      ...(snap.imageSrc ? { imageSrc: clampStr(snap.imageSrc, 500) } : {}),
-                      ...(typeof snap.pdfPage === 'number' ? { pdfPage: snap.pdfPage } : {}),
-                      ...(typeof snap.cropTopRatio === 'number'
-                        ? { cropTopRatio: snap.cropTopRatio }
-                        : {}),
-                    })),
-                  }
-                : {}),
-            }))
+            .map((d, dIdx) => {
+              const cleanedSnapshots = Array.isArray(d.proofSnapshots)
+                ? d.proofSnapshots
+                    .slice(0, 20)
+                    .map((snap, sIdx) => {
+                      const cleanedImageSrc = sanitizePhotoSrc(snap.imageSrc);
+                      return {
+                        id: clampStr(snap.id, 80) || `snap-${dIdx}-${sIdx}`,
+                        label: clampStr(snap.label, 140),
+                        caption: clampStr(snap.caption, 320),
+                        pageRef: clampStr(snap.pageRef, 40),
+                        ...(cleanedImageSrc ? { imageSrc: cleanedImageSrc } : {}),
+                        ...(typeof snap.pdfPage === 'number' ? { pdfPage: snap.pdfPage } : {}),
+                        ...(typeof snap.cropTopRatio === 'number'
+                          ? { cropTopRatio: snap.cropTopRatio }
+                          : {}),
+                      };
+                    })
+                    .filter((snap) => Boolean(snap.imageSrc) || typeof snap.pdfPage === 'number')
+                : [];
+              return {
+                id: clampStr(d.id, 100) || `doc-${sem.semester}-${idx}-${dIdx}`,
+                title: clampStr(d.title, 200),
+                subtitle: clampStr(d.subtitle, 180),
+                category: clampStr(d.category, 100),
+                date: clampStr(d.date, 40),
+                pages: Number(d.pages) || 1,
+                src: clampStr(d.src, 500),
+                downloadName: clampStr(d.downloadName, 160) || 'document.pdf',
+                summary: clampStr(d.summary, 600),
+                highlights: (d.highlights || [])
+                  .map((h) => clampStr(h, 360))
+                  .filter(Boolean)
+                  .slice(0, 8),
+                ...(cleanedSnapshots.length > 0 ? { proofSnapshots: cleanedSnapshots } : {}),
+              };
+            })
             .filter(
               (d) =>
                 d.title.length > 0 &&
@@ -413,7 +420,11 @@ export function extractEditablePayload(data: LocalizedPortfolioData): EditablePo
 
 function isOwnerUser(u: User | null): boolean {
   if (!u || !u.email) return false;
-  return u.email.toLowerCase() === OWNER_EMAIL.toLowerCase() && u.emailVerified === true;
+  const normalized = u.email.toLowerCase();
+  return (
+    u.emailVerified === true &&
+    OWNER_EMAILS.some((email) => email.toLowerCase() === normalized)
+  );
 }
 
 export function PortfolioAuthProvider({ children }: { children: ReactNode }) {

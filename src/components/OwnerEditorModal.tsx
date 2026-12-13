@@ -120,6 +120,8 @@ export function OwnerEditorModal() {
   const [projectImagePreviews, setProjectImagePreviews] = useState<Record<string, string>>({});
   const [projectImageMeta, setProjectImageMeta] = useState<Record<string, StoredProjectAsset>>({});
   const [processingProjectImageId, setProcessingProjectImageId] = useState<string | null>(null);
+  const [expandedCourseKey, setExpandedCourseKey] = useState<string | null>(null);
+  const [processingCourseImageKey, setProcessingCourseImageKey] = useState<string | null>(null);
 
   // Sync draft when modal opens or locale switches
   useEffect(() => {
@@ -297,6 +299,142 @@ export function OwnerEditorModal() {
     } finally {
       setProcessingProjectImageId(null);
     }
+  };
+
+  const handleCourseImageUpload = async (
+    semIndex: number,
+    courseIndex: number,
+    file: File | undefined,
+    replaceTarget?: { docIdx: number; snapIdx: number }
+  ) => {
+    if (!file) return;
+    const courseKey = `${semIndex}-${courseIndex}`;
+    setStatusMessage(null);
+    setProcessingCourseImageKey(courseKey);
+    try {
+      const storedAsset = await processAndStoreProjectAsset(file);
+      const baseLabel = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      updateDraft((d) => ({
+        ...d,
+        coursework: d.coursework.map((sem, sIdx) => {
+          if (sIdx !== semIndex) return sem;
+          return {
+            ...sem,
+            courses: sem.courses.map((course, cIdx) => {
+              if (cIdx !== courseIndex) return course;
+              const existingDocs = course.documents
+                ? course.documents.map((doc) => ({
+                    ...doc,
+                    proofSnapshots: doc.proofSnapshots ? [...doc.proofSnapshots] : [],
+                  }))
+                : [];
+
+              if (
+                replaceTarget &&
+                existingDocs[replaceTarget.docIdx]?.proofSnapshots?.[replaceTarget.snapIdx]
+              ) {
+                existingDocs[replaceTarget.docIdx].proofSnapshots[replaceTarget.snapIdx] = {
+                  ...existingDocs[replaceTarget.docIdx].proofSnapshots[replaceTarget.snapIdx],
+                  imageSrc: storedAsset.url,
+                };
+              } else {
+                const newSnap = {
+                  id: `snap-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  label: baseLabel || course.name || 'Dokumentasi Mata Kuliah',
+                  caption: '',
+                  pageRef: '',
+                  imageSrc: storedAsset.url,
+                };
+                const targetDocIdx = existingDocs.findIndex((doc) => !doc.src);
+                if (targetDocIdx >= 0) {
+                  existingDocs[targetDocIdx].proofSnapshots = [
+                    ...(existingDocs[targetDocIdx].proofSnapshots ?? []),
+                    newSnap,
+                  ].slice(0, 20);
+                } else {
+                  existingDocs.push({
+                    id: `doc-${sem.semester}-${courseIndex}-${Date.now()}`,
+                    title: course.name || 'Dokumentasi Mata Kuliah',
+                    subtitle:
+                      editLocale === 'en' ? 'Course Documentation' : 'Dokumentasi Mata Kuliah',
+                    category: editLocale === 'en' ? 'Documentation' : 'Dokumentasi',
+                    date: sem.termLabel || '',
+                    pages: 1,
+                    src: '',
+                    downloadName: 'document.pdf',
+                    summary: course.focus || course.name || '',
+                    highlights: [],
+                    proofSnapshots: [newSnap],
+                  });
+                }
+              }
+
+              return { ...course, documents: existingDocs.slice(0, 10) };
+            }),
+          };
+        }),
+      }));
+      const okMsg = `Gambar "${storedAsset.fileName}" ditambahkan (${storedAsset.sizeKb} KB). Klik "Simpan ke Live" untuk mempublikasikan.`;
+      setStatusMessage({ type: 'success', text: okMsg });
+      toast.success('Gambar mata kuliah siap', okMsg);
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Gagal memproses gambar mata kuliah.';
+      setStatusMessage({ type: 'error', text: errMsg });
+      toast.error('Gagal menambahkan gambar', errMsg);
+    } finally {
+      setProcessingCourseImageKey(null);
+    }
+  };
+
+  const handleAddCourseImageUrl = (semIndex: number, courseIndex: number) => {
+    updateDraft((d) => ({
+      ...d,
+      coursework: d.coursework.map((sem, sIdx) => {
+        if (sIdx !== semIndex) return sem;
+        return {
+          ...sem,
+          courses: sem.courses.map((course, cIdx) => {
+            if (cIdx !== courseIndex) return course;
+            const existingDocs = course.documents
+              ? course.documents.map((doc) => ({
+                  ...doc,
+                  proofSnapshots: doc.proofSnapshots ? [...doc.proofSnapshots] : [],
+                }))
+              : [];
+            const newSnap = {
+              id: `snap-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              label: course.name || 'Dokumentasi Mata Kuliah',
+              caption: '',
+              pageRef: '',
+              imageSrc: '',
+            };
+            const targetDocIdx = existingDocs.findIndex((doc) => !doc.src);
+            if (targetDocIdx >= 0) {
+              existingDocs[targetDocIdx].proofSnapshots = [
+                ...(existingDocs[targetDocIdx].proofSnapshots ?? []),
+                newSnap,
+              ].slice(0, 20);
+            } else {
+              existingDocs.push({
+                id: `doc-${sem.semester}-${courseIndex}-${Date.now()}`,
+                title: course.name || 'Dokumentasi Mata Kuliah',
+                subtitle:
+                  editLocale === 'en' ? 'Course Documentation' : 'Dokumentasi Mata Kuliah',
+                category: editLocale === 'en' ? 'Documentation' : 'Dokumentasi',
+                date: sem.termLabel || '',
+                pages: 1,
+                src: '',
+                downloadName: 'document.pdf',
+                summary: course.focus || course.name || '',
+                highlights: [],
+                proofSnapshots: [newSnap],
+              });
+            }
+            return { ...course, documents: existingDocs.slice(0, 10) };
+          }),
+        };
+      }),
+    }));
   };
 
   const handleAddNewProjectSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -2544,50 +2682,326 @@ export function OwnerEditorModal() {
                       </button>
                     </div>
 
-                    <div className="space-y-2">
-                      {draft.coursework[selectedSemIndex].courses.map((course, cIdx) => (
-                        <div key={`${course.code}-${cIdx}`} className="flex items-center gap-2">
-                          <input
-                            className={INPUT_CLS}
-                            value={course.name}
-                            onChange={(e) =>
-                              updateDraft((d) => ({
-                                ...d,
-                                coursework: d.coursework.map((sem, sIdx) =>
-                                  sIdx === selectedSemIndex
-                                    ? {
-                                        ...sem,
-                                        courses: sem.courses.map((c, j) =>
-                                          j === cIdx ? { ...c, name: e.target.value } : c
-                                        ),
-                                      }
-                                    : sem
-                                ),
-                              }))
-                            }
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateDraft((d) => ({
-                                ...d,
-                                coursework: d.coursework.map((sem, sIdx) =>
-                                  sIdx === selectedSemIndex
-                                    ? {
-                                        ...sem,
-                                        courses: sem.courses.filter((_, j) => j !== cIdx),
-                                      }
-                                    : sem
-                                ),
-                              }))
-                            }
-                            aria-label="Hapus mata kuliah"
-                            className="w-8 h-8 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
+                    <div className="space-y-2.5">
+                      {draft.coursework[selectedSemIndex].courses.map((course, cIdx) => {
+                        const courseKey = `${selectedSemIndex}-${cIdx}`;
+                        const isExpanded = expandedCourseKey === courseKey;
+                        const isProcessingImg = processingCourseImageKey === courseKey;
+                        const flatSnapshots = (course.documents ?? []).flatMap((doc, docIdx) =>
+                          (doc.proofSnapshots ?? []).map((snap, snapIdx) => ({
+                            docIdx,
+                            snapIdx,
+                            docTitle: doc.title,
+                            snap,
+                          }))
+                        );
+                        return (
+                          <div
+                            key={`${course.code}-${cIdx}`}
+                            className="rounded-xl border border-[#DCEBF7] dark:border-[#1A2F44] bg-[#F8FBFE] dark:bg-[#0A1520] p-2.5 space-y-2.5"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
+                            <div className="flex items-center gap-2">
+                              <input
+                                className={INPUT_CLS}
+                                value={course.name}
+                                onChange={(e) =>
+                                  updateDraft((d) => ({
+                                    ...d,
+                                    coursework: d.coursework.map((sem, sIdx) =>
+                                      sIdx === selectedSemIndex
+                                        ? {
+                                            ...sem,
+                                            courses: sem.courses.map((c, j) =>
+                                              j === cIdx ? { ...c, name: e.target.value } : c
+                                            ),
+                                          }
+                                        : sem
+                                    ),
+                                  }))
+                                }
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedCourseKey(isExpanded ? null : courseKey)
+                                }
+                                className={`inline-flex items-center gap-1.5 px-2.5 h-8 rounded-xl border text-[11px] font-semibold shrink-0 cursor-pointer transition-colors ${
+                                  isExpanded
+                                    ? 'bg-sky-600 text-white border-sky-600'
+                                    : 'border-[#CFE0EE] dark:border-[#1E3348] bg-white dark:bg-[#0E1B28] text-sky-700 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-[#13263A]'
+                                }`}
+                              >
+                                <ImageIcon className="w-3.5 h-3.5" />
+                                <span>Gambar ({flatSnapshots.length})</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft((d) => ({
+                                    ...d,
+                                    coursework: d.coursework.map((sem, sIdx) =>
+                                      sIdx === selectedSemIndex
+                                        ? {
+                                            ...sem,
+                                            courses: sem.courses.filter((_, j) => j !== cIdx),
+                                          }
+                                        : sem
+                                    ),
+                                  }))
+                                }
+                                aria-label="Hapus mata kuliah"
+                                className="w-8 h-8 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {isExpanded && (
+                              <div className="pt-2.5 border-t border-[#DCEBF7] dark:border-[#1A2F44] space-y-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[11px] text-[#546C80] dark:text-[#8CA6BC]">
+                                    Unggah foto JPG/PNG/WebP (dikompres otomatis) atau tempel tautan URL gambar.
+                                  </p>
+                                  <div className="flex items-center gap-1.5">
+                                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg btn-primary-accent text-[11px] font-bold cursor-pointer">
+                                      {isProcessingImg ? (
+                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                      ) : (
+                                        <Upload className="w-3 h-3" />
+                                      )}
+                                      <span>{isProcessingImg ? 'Memproses...' : 'Upload Foto'}</span>
+                                      <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,image/*"
+                                        className="hidden"
+                                        disabled={isProcessingImg}
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          void handleCourseImageUpload(selectedSemIndex, cIdx, file);
+                                          e.target.value = '';
+                                        }}
+                                      />
+                                    </label>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleAddCourseImageUrl(selectedSemIndex, cIdx)
+                                      }
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CFE0EE] dark:border-[#1E3348] bg-white dark:bg-[#0E1B28] hover:bg-sky-50 dark:hover:bg-[#13263A] text-[11px] font-semibold text-sky-700 dark:text-sky-400 cursor-pointer"
+                                    >
+                                      <Link2 className="w-3 h-3" />
+                                      <span>Tambah via URL</span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {flatSnapshots.length === 0 ? (
+                                  <p className="text-[11px] italic text-[#6C8499] dark:text-[#7D97AE]">
+                                    Belum ada gambar dokumentasi untuk mata kuliah ini.
+                                  </p>
+                                ) : (
+                                  <div className="space-y-2">
+                                    {flatSnapshots.map(({ docIdx, snapIdx, snap }, itemIdx) => {
+                                      const isDataUrl = Boolean(
+                                        snap.imageSrc?.startsWith('data:image/')
+                                      );
+                                      return (
+                                        <div
+                                          key={`${snap.id}-${docIdx}-${snapIdx}`}
+                                          className="p-2.5 rounded-xl bg-white dark:bg-[#0E1B28] border border-[#DCEBF7] dark:border-[#1D3145] space-y-2"
+                                        >
+                                          <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                              <div className="w-14 h-10 rounded-lg overflow-hidden bg-[#E6F1FA] dark:bg-[#122436] border border-[#CFE0EE] dark:border-[#1E354B] shrink-0 flex items-center justify-center">
+                                                {snap.imageSrc ? (
+                                                  <img
+                                                    src={snap.imageSrc}
+                                                    alt={snap.label || `Gambar ${itemIdx + 1}`}
+                                                    referrerPolicy="no-referrer"
+                                                    className="w-full h-full object-cover"
+                                                  />
+                                                ) : (
+                                                  <Camera className="w-4 h-4 text-[#7890A4]" />
+                                                )}
+                                              </div>
+                                              <span className="text-[11px] font-bold text-sky-700 dark:text-sky-400 truncate">
+                                                Gambar #{itemIdx + 1}
+                                                {isDataUrl ? ' · Unggahan perangkat' : ''}
+                                              </span>
+                                            </div>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                              <label className="h-7 px-2 rounded-lg border border-[#D4E3EF] dark:border-[#1E3348] bg-[#F8FBFE] dark:bg-[#0A1520] hover:border-sky-400 inline-flex items-center gap-1 text-[10px] font-semibold text-[#3C556A] dark:text-[#9BB4C9] cursor-pointer">
+                                                <Upload className="w-3 h-3" />
+                                                <span>Ganti</span>
+                                                <input
+                                                  type="file"
+                                                  accept="image/jpeg,image/png,image/webp,image/*"
+                                                  className="hidden"
+                                                  onChange={(e) => {
+                                                    const file = e.target.files?.[0];
+                                                    void handleCourseImageUpload(
+                                                      selectedSemIndex,
+                                                      cIdx,
+                                                      file,
+                                                      { docIdx, snapIdx }
+                                                    );
+                                                    e.target.value = '';
+                                                  }}
+                                                />
+                                              </label>
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  updateDraft((d) => ({
+                                                    ...d,
+                                                    coursework: d.coursework.map((sem, sIdx) => {
+                                                      if (sIdx !== selectedSemIndex) return sem;
+                                                      return {
+                                                        ...sem,
+                                                        courses: sem.courses.map((c, j) => {
+                                                          if (j !== cIdx || !c.documents) return c;
+                                                          const nextDocs = c.documents
+                                                            .map((doc, dI) =>
+                                                              dI === docIdx
+                                                                ? {
+                                                                    ...doc,
+                                                                    proofSnapshots: (
+                                                                      doc.proofSnapshots ?? []
+                                                                    ).filter(
+                                                                      (_, sI) => sI !== snapIdx
+                                                                    ),
+                                                                  }
+                                                                : doc
+                                                            )
+                                                            .filter(
+                                                              (doc) =>
+                                                                Boolean(doc.src) ||
+                                                                (doc.proofSnapshots?.length ?? 0) >
+                                                                  0
+                                                            );
+                                                          return {
+                                                            ...c,
+                                                            documents:
+                                                              nextDocs.length > 0
+                                                                ? nextDocs
+                                                                : undefined,
+                                                          };
+                                                        }),
+                                                      };
+                                                    }),
+                                                  }))
+                                                }
+                                                aria-label="Hapus gambar mata kuliah"
+                                                className="w-7 h-7 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center cursor-pointer"
+                                              >
+                                                <Trash2 className="w-3 h-3" />
+                                              </button>
+                                            </div>
+                                          </div>
+
+                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div className={isDataUrl ? 'sm:col-span-2' : ''}>
+                                              <label className={LABEL_CLS}>
+                                                Judul / Keterangan Gambar
+                                              </label>
+                                              <input
+                                                className={INPUT_CLS}
+                                                placeholder="Contoh: Praktikum Analisis Kualitas Air"
+                                                value={snap.label}
+                                                onChange={(e) =>
+                                                  updateDraft((d) => ({
+                                                    ...d,
+                                                    coursework: d.coursework.map((sem, sIdx) => {
+                                                      if (sIdx !== selectedSemIndex) return sem;
+                                                      return {
+                                                        ...sem,
+                                                        courses: sem.courses.map((c, j) => {
+                                                          if (j !== cIdx || !c.documents) return c;
+                                                          return {
+                                                            ...c,
+                                                            documents: c.documents.map((doc, dI) =>
+                                                              dI === docIdx
+                                                                ? {
+                                                                    ...doc,
+                                                                    proofSnapshots: (
+                                                                      doc.proofSnapshots ?? []
+                                                                    ).map((s, sI) =>
+                                                                      sI === snapIdx
+                                                                        ? {
+                                                                            ...s,
+                                                                            label: e.target.value,
+                                                                          }
+                                                                        : s
+                                                                    ),
+                                                                  }
+                                                                : doc
+                                                            ),
+                                                          };
+                                                        }),
+                                                      };
+                                                    }),
+                                                  }))
+                                                }
+                                              />
+                                            </div>
+                                            {!isDataUrl && (
+                                              <div>
+                                                <label className={LABEL_CLS}>URL Gambar</label>
+                                                <input
+                                                  className={INPUT_CLS}
+                                                  placeholder="https://... atau /assets/..."
+                                                  value={snap.imageSrc ?? ''}
+                                                  onChange={(e) =>
+                                                    updateDraft((d) => ({
+                                                      ...d,
+                                                      coursework: d.coursework.map((sem, sIdx) => {
+                                                        if (sIdx !== selectedSemIndex) return sem;
+                                                        return {
+                                                          ...sem,
+                                                          courses: sem.courses.map((c, j) => {
+                                                            if (j !== cIdx || !c.documents)
+                                                              return c;
+                                                            return {
+                                                              ...c,
+                                                              documents: c.documents.map(
+                                                                (doc, dI) =>
+                                                                  dI === docIdx
+                                                                    ? {
+                                                                        ...doc,
+                                                                        proofSnapshots: (
+                                                                          doc.proofSnapshots ?? []
+                                                                        ).map((s, sI) =>
+                                                                          sI === snapIdx
+                                                                            ? {
+                                                                                ...s,
+                                                                                imageSrc:
+                                                                                  e.target.value,
+                                                                              }
+                                                                            : s
+                                                                        ),
+                                                                      }
+                                                                    : doc
+                                                              ),
+                                                            };
+                                                          }),
+                                                        };
+                                                      }),
+                                                    }))
+                                                  }
+                                                />
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
