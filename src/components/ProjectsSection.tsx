@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownUp,
   ArrowLeft,
@@ -59,6 +60,7 @@ export function ProjectsSection({
   const { lang, data, t } = useLanguage();
   const projects = data.projects;
   const org = data.organizations[0];
+  const prefersReducedMotion = useReducedMotion();
 
   const [showOrgTab, setShowOrgTab] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -381,38 +383,52 @@ export function ProjectsSection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="tablist"
-            aria-label={t.projects.title}
-            className="flex flex-wrap items-center gap-1 p-1 neu-well rounded-[12px]"
-          >
-            {projectFilters.map((tab) => {
-              const isSelected = currentTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    if (tab.id === 'organization') {
-                      setShowOrgTab(true);
-                    } else {
-                      setShowOrgTab(false);
-                      onDomainChange(tab.id);
-                    }
-                  }}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    isSelected
-                      ? 'neu-thumb text-slate-950 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="projects-domain-tabs">
+            <div
+              role="tablist"
+              aria-label={t.projects.title}
+              className="flex flex-wrap items-center gap-1 p-1 neu-well rounded-[12px]"
+            >
+              {projectFilters.map((tab) => {
+                const isSelected = currentTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      if (tab.id === 'organization') {
+                        setShowOrgTab(true);
+                      } else {
+                        setShowOrgTab(false);
+                        onDomainChange(tab.id);
+                      }
+                    }}
+                    className={`relative px-2.5 py-1 text-xs font-semibold rounded-[8px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'text-slate-950 dark:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="projects-domain-pill"
+                        aria-hidden="true"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }
+                        }
+                        className="absolute inset-0 rounded-[8px] neu-thumb pointer-events-none"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           {!showOrgTab && (
             <>
@@ -622,421 +638,551 @@ export function ProjectsSection({
                 )}
               </div>
 
-              <div
-                role="group"
-                aria-label="View mode"
-                className="flex items-center gap-0.5 p-1 neu-well rounded-[12px]"
-              >
-                <Tooltip
-                  content={lang === 'en' ? 'Grid card layout' : 'Tampilan kartu grid'}
-                  side="bottom"
+              <LayoutGroup id="projects-view-mode-tabs">
+                <div
+                  role="group"
+                  aria-label="View mode"
+                  className="flex items-center gap-0.5 p-1 neu-well rounded-[12px]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('grid')}
-                    aria-pressed={viewMode === 'grid'}
-                    aria-label={lang === 'en' ? 'Grid view' : 'Tampilan grid'}
-                    className={`p-1 rounded-[8px] transition-all cursor-pointer ${
-                      viewMode === 'grid'
-                        ? 'neu-thumb text-slate-950 dark:text-white'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
+                  <Tooltip
+                    content={lang === 'en' ? 'Grid card layout' : 'Tampilan kartu grid'}
+                    side="bottom"
                   >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                  </button>
-                </Tooltip>
-                <Tooltip
-                  content={lang === 'en' ? 'Compact list layout' : 'Tampilan daftar ringkas'}
-                  side="bottom"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    aria-pressed={viewMode === 'list'}
-                    aria-label={lang === 'en' ? 'List view' : 'Tampilan daftar'}
-                    className={`p-1 rounded-[8px] transition-all cursor-pointer ${
-                      viewMode === 'list'
-                        ? 'neu-thumb text-slate-950 dark:text-white'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      aria-pressed={viewMode === 'grid'}
+                      aria-label={lang === 'en' ? 'Grid view' : 'Tampilan grid'}
+                      className={`relative p-1 rounded-[8px] transition-colors cursor-pointer ${
+                        viewMode === 'grid'
+                          ? 'text-slate-950 dark:text-white'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {viewMode === 'grid' && (
+                        <motion.span
+                          layoutId="projects-view-mode-pill"
+                          aria-hidden="true"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0.01 }
+                              : { type: 'spring', stiffness: 480, damping: 34, mass: 0.8 }
+                          }
+                          className="absolute inset-0 rounded-[8px] neu-thumb pointer-events-none"
+                        />
+                      )}
+                      <LayoutGrid className="w-3.5 h-3.5 relative z-10" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip
+                    content={lang === 'en' ? 'Compact list layout' : 'Tampilan daftar ringkas'}
+                    side="bottom"
                   >
-                    <List className="w-3.5 h-3.5" />
-                  </button>
-                </Tooltip>
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      aria-pressed={viewMode === 'list'}
+                      aria-label={lang === 'en' ? 'List view' : 'Tampilan daftar'}
+                      className={`relative p-1 rounded-[8px] transition-colors cursor-pointer ${
+                        viewMode === 'list'
+                          ? 'text-slate-950 dark:text-white'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {viewMode === 'list' && (
+                        <motion.span
+                          layoutId="projects-view-mode-pill"
+                          aria-hidden="true"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0.01 }
+                              : { type: 'spring', stiffness: 480, damping: 34, mass: 0.8 }
+                          }
+                          className="absolute inset-0 rounded-[8px] neu-thumb pointer-events-none"
+                        />
+                      )}
+                      <List className="w-3.5 h-3.5 relative z-10" />
+                    </button>
+                  </Tooltip>
+                </div>
+              </LayoutGroup>
             </>
           )}
         </div>
       </div>
 
-      {/* Organization Tab View */}
-      {showOrgTab ? (
-        <div className="ios-glass rounded-[20px] p-6 space-y-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-slate-200/60 dark:border-white/10">
-            <div>
-              <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
-                {org.organization}
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                {org.institution} · {org.location}
-              </p>
+      {/* Animated Content Switcher (Organization / Empty / Grid / List) */}
+      <AnimatePresence mode="wait" initial={false}>
+        {showOrgTab ? (
+          <motion.div
+            key="projects-org-view"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="ios-glass rounded-[20px] p-6 space-y-5"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-slate-200/60 dark:border-white/10">
+              <div>
+                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-50">
+                  {org.organization}
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                  {org.institution} · {org.location}
+                </p>
+              </div>
+              <span className="text-xs font-mono tabular-nums font-semibold text-sky-700 dark:text-sky-400">
+                {org.period}
+              </span>
             </div>
-            <span className="text-xs font-mono tabular-nums font-semibold text-sky-700 dark:text-sky-400">
-              {org.period}
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {org.programs.map((prog, idx) => {
-              const isPulsed = pulsedItemId === `org-${idx}`;
-              const photos = prog.photos ?? [];
-              const selectedIdx = Math.min(orgPhotoIndices[idx] ?? 0, Math.max(0, photos.length - 1));
-              const activePhoto = photos[selectedIdx] ?? null;
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {org.programs.map((prog, idx) => {
+                const isPulsed = pulsedItemId === `org-${idx}`;
+                const photos = prog.photos ?? [];
+                const selectedIdx = Math.min(orgPhotoIndices[idx] ?? 0, Math.max(0, photos.length - 1));
+                const activePhoto = photos[selectedIdx] ?? null;
 
-              return (
-                <div
-                  key={prog.name}
-                  id={`project-jump-org-${idx}`}
-                  className={`p-5 rounded-[18px] neu-tile flex flex-col justify-between gap-4 scroll-mt-28 ${
-                    isPulsed ? 'ring-2 ring-sky-500/45' : ''
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <p className="font-semibold text-sky-700 dark:text-sky-400">
-                        {[
-                          `0${idx + 1}`,
-                          prog.role,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      <div className="flex items-center gap-2 font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
-                        {photos.length > 0 && (
-                          <span className="inline-flex items-center gap-1 font-sans font-semibold text-sky-700 dark:text-sky-400">
-                            <Camera className="w-3 h-3" aria-hidden="true" />
-                            <span>
-                              {lang === 'en' ? `${photos.length} Photos` : `${photos.length} Foto`}
+                return (
+                  <motion.div
+                    key={prog.name}
+                    id={`project-jump-org-${idx}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.01 }
+                        : { duration: 0.28, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }
+                    }
+                    className={`p-5 rounded-[18px] neu-tile flex flex-col justify-between gap-4 scroll-mt-28 ${
+                      isPulsed ? 'ring-2 ring-sky-500/45' : ''
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <p className="font-semibold text-sky-700 dark:text-sky-400">
+                          {[
+                            `0${idx + 1}`,
+                            prog.role,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        <div className="flex items-center gap-2 font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
+                          {photos.length > 0 && (
+                            <span className="inline-flex items-center gap-1 font-sans font-semibold text-sky-700 dark:text-sky-400">
+                              <Camera className="w-3 h-3" aria-hidden="true" />
+                              <span>
+                                {lang === 'en' ? `${photos.length} Photos` : `${photos.length} Foto`}
+                              </span>
                             </span>
-                          </span>
-                        )}
-                        <span>{prog.year}</span>
+                          )}
+                          <span>{prog.year}</span>
+                        </div>
                       </div>
-                    </div>
 
-                    <div>
-                      <h3 className="font-display text-base sm:text-[17px] font-bold text-slate-900 dark:text-slate-50 leading-snug">
-                        {prog.name}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                        {prog.focus}
-                      </p>
-                    </div>
+                      <div>
+                        <h3 className="font-display text-base sm:text-[17px] font-bold text-slate-900 dark:text-slate-50 leading-snug">
+                          {prog.name}
+                        </h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                          {prog.focus}
+                        </p>
+                      </div>
 
-                    {/* Embedded Documentation Gallery */}
-                    {photos.length > 0 && activePhoto && (
-                      <div className="space-y-2.5 pt-1">
-                        <div className="rounded-[14px] overflow-hidden ios-grouped-inset border border-white/60 dark:border-white/10">
-                          <button
-                            type="button"
-                            onClick={() => setOrgLightbox({ progIdx: idx, photoIdx: selectedIdx })}
-                            aria-label={`${
-                              lang === 'en' ? 'Expand photo' : 'Perbesar foto'
-                            }: ${activePhoto.caption}`}
-                            className="group relative block w-full aspect-[16/10] bg-slate-900/90 overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-                          >
-                            <img
-                              src={activePhoto.src}
-                              alt=""
-                              aria-hidden="true"
-                              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-35 pointer-events-none select-none"
-                            />
-                            <img
-                              src={activePhoto.src}
-                              alt={activePhoto.caption}
-                              className={`relative z-10 w-full h-full ${
-                                activePhoto.isDocument ? 'object-contain p-2' : 'object-contain p-1'
-                              } transition-transform duration-300 group-hover:scale-[1.02]`}
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="absolute right-2.5 bottom-2.5 z-20 inline-flex items-center gap-1 px-2 py-1 rounded-[8px] bg-slate-950/65 text-white text-[10px] font-medium backdrop-blur-md opacity-85 group-hover:opacity-100 transition-opacity"
+                      {/* Embedded Documentation Gallery */}
+                      {photos.length > 0 && activePhoto && (
+                        <div className="space-y-2.5 pt-1">
+                          <div className="rounded-[14px] overflow-hidden ios-grouped-inset border border-white/60 dark:border-white/10">
+                            <button
+                              type="button"
+                              onClick={() => setOrgLightbox({ progIdx: idx, photoIdx: selectedIdx })}
+                              aria-label={`${
+                                lang === 'en' ? 'Expand photo' : 'Perbesar foto'
+                              }: ${activePhoto.caption}`}
+                              className="group relative block w-full aspect-[16/10] bg-slate-900/90 overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                             >
-                              <Maximize2 className="w-3 h-3" />
-                              <span>{lang === 'en' ? 'Expand' : 'Perbesar'}</span>
-                            </span>
-                            {photos.length > 1 && (
+                              <img
+                                src={activePhoto.src}
+                                alt=""
+                                aria-hidden="true"
+                                className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-35 pointer-events-none select-none"
+                              />
+                              <AnimatePresence mode="wait" initial={false}>
+                                <motion.img
+                                  key={activePhoto.src}
+                                  src={activePhoto.src}
+                                  alt={activePhoto.caption}
+                                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
+                                  transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                                  className={`relative z-10 w-full h-full ${
+                                    activePhoto.isDocument ? 'object-contain p-2' : 'object-contain p-1'
+                                  } transition-transform duration-300 group-hover:scale-[1.02]`}
+                                />
+                              </AnimatePresence>
                               <span
                                 aria-hidden="true"
-                                className="absolute left-2.5 bottom-2.5 z-20 px-2 py-0.5 rounded-[7px] bg-slate-950/65 text-white text-[10px] font-mono tabular-nums backdrop-blur-md"
+                                className="absolute right-2.5 bottom-2.5 z-20 inline-flex items-center gap-1 px-2 py-1 rounded-[8px] bg-slate-950/65 text-white text-[10px] font-medium backdrop-blur-md opacity-85 group-hover:opacity-100 transition-opacity"
                               >
-                                {selectedIdx + 1}/{photos.length}
+                                <Maximize2 className="w-3 h-3" />
+                                <span>{lang === 'en' ? 'Expand' : 'Perbesar'}</span>
                               </span>
-                            )}
-                          </button>
-
-                          <div className="px-3.5 py-2.5 border-t border-slate-200/50 dark:border-white/10">
-                            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
-                              {activePhoto.caption}
-                            </p>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                              {activePhoto.context}
-                            </p>
-                          </div>
-                        </div>
-
-                        {photos.length > 1 && (
-                          <div
-                            className={`grid gap-1.5 ${
-                              photos.length >= 4
-                                ? 'grid-cols-3 sm:grid-cols-6'
-                                : 'grid-cols-2 max-w-[200px]'
-                            }`}
-                          >
-                            {photos.map((photo, pIdx) => {
-                              const isSelected = pIdx === selectedIdx;
-                              return (
-                                <button
-                                  key={photo.src}
-                                  type="button"
-                                  onClick={() =>
-                                    setOrgPhotoIndices((prev) => ({ ...prev, [idx]: pIdx }))
-                                  }
-                                  aria-label={photo.caption}
-                                  aria-pressed={isSelected}
-                                  className={`relative aspect-[4/3] rounded-[9px] overflow-hidden cursor-pointer transition-all duration-200 ${
-                                    photo.isDocument ? 'bg-white' : 'bg-slate-900/80'
-                                  } ${
-                                    isSelected
-                                      ? 'ring-2 ring-sky-500 dark:ring-sky-400 opacity-100 shadow-sm'
-                                      : 'opacity-65 hover:opacity-100 ring-1 ring-slate-200/70 dark:ring-white/10'
-                                  }`}
+                              {photos.length > 1 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute left-2.5 bottom-2.5 z-20 px-2 py-0.5 rounded-[7px] bg-slate-950/65 text-white text-[10px] font-mono tabular-nums backdrop-blur-md"
                                 >
-                                  <img
-                                    src={photo.src}
-                                    alt={photo.caption}
-                                    loading="lazy"
-                                    className={`w-full h-full ${
-                                      photo.isDocument ? 'object-contain p-0.5' : 'object-cover'
-                                    }`}
-                                  />
-                                </button>
-                              );
-                            })}
+                                  {selectedIdx + 1}/{photos.length}
+                                </span>
+                              )}
+                            </button>
+
+                            <div className="px-3.5 py-2.5 border-t border-slate-200/50 dark:border-white/10">
+                              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                                {activePhoto.caption}
+                              </p>
+                              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                                {activePhoto.context}
+                              </p>
+                            </div>
                           </div>
+
+                          {photos.length > 1 && (
+                            <div
+                              className={`grid gap-1.5 ${
+                                photos.length >= 4
+                                  ? 'grid-cols-3 sm:grid-cols-6'
+                                  : 'grid-cols-2 max-w-[200px]'
+                              }`}
+                            >
+                              {photos.map((photo, pIdx) => {
+                                const isSelected = pIdx === selectedIdx;
+                                return (
+                                  <button
+                                    key={photo.src}
+                                    type="button"
+                                    onClick={() =>
+                                      setOrgPhotoIndices((prev) => ({ ...prev, [idx]: pIdx }))
+                                    }
+                                    aria-label={photo.caption}
+                                    aria-pressed={isSelected}
+                                    className={`relative aspect-[4/3] rounded-[9px] overflow-hidden cursor-pointer transition-all duration-200 ${
+                                      photo.isDocument ? 'bg-white' : 'bg-slate-900/80'
+                                    } ${
+                                      isSelected
+                                        ? 'ring-2 ring-sky-500 dark:ring-sky-400 opacity-100 shadow-sm'
+                                        : 'opacity-65 hover:opacity-100 ring-1 ring-slate-200/70 dark:ring-white/10'
+                                    }`}
+                                  >
+                                    <img
+                                      src={photo.src}
+                                      alt={photo.caption}
+                                      loading="lazy"
+                                      className={`w-full h-full ${
+                                        photo.isDocument ? 'object-contain p-0.5' : 'object-cover'
+                                      }`}
+                                    />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {prog.linkedProjectId && (
+                      <div className="pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowOrgTab(false);
+                            onDomainChange('all');
+                            setActiveModalProjectId(prog.linkedProjectId!);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] ios-nav-item text-xs font-semibold text-sky-700 dark:text-sky-400 cursor-pointer"
+                        >
+                          <span>
+                            {lang === 'en' ? 'Open full project detail' : 'Lihat detail lengkap proyek'}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
+        ) : filteredProjects.length === 0 ? (
+          <motion.div
+            key="projects-empty-view"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="ios-glass rounded-[20px] p-8 text-center"
+          >
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t.projects.notFound}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedYear('all');
+                setSelectedAgency('all');
+                setSortBy('year-desc');
+                onDomainChange('all');
+              }}
+              className="mt-3 px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 neu-btn-primary rounded-[11px] cursor-pointer"
+            >
+              {t.projects.resetFilter}
+            </button>
+          </motion.div>
+        ) : viewMode === 'grid' ? (
+          /* Balanced 2x2 Grid with Framer Motion popLayout filter transitions */
+          <motion.div
+            key="projects-grid-view"
+            layout
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="grid grid-cols-1 md:grid-cols-2 gap-5"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {filteredProjects.map((project, idx) => {
+                const isPulsed = pulsedItemId === project.id;
+                return (
+                  <motion.article
+                    key={project.id}
+                    layout="position"
+                    id={`project-jump-${project.id}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.94 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.01 }
+                        : {
+                            opacity: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                            y: {
+                              duration: 0.28,
+                              delay: Math.min(idx * 0.04, 0.16),
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            scale: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+                            layout: { type: 'spring', stiffness: 380, damping: 32 },
+                          }
+                    }
+                    onClick={() => setActiveModalProjectId(project.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveModalProjectId(project.id);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={project.title}
+                    className={`group ios-glass ios-glass-card rounded-[20px] overflow-hidden flex flex-col justify-between cursor-pointer scroll-mt-28 ${
+                      isPulsed ? 'ring-2 ring-sky-500/45' : ''
+                    }`}
+                  >
+                    <div>
+                      <div className="h-32 overflow-hidden relative bg-slate-100 dark:bg-[#0B121C]">
+                        {project.evidencePhotos && project.evidencePhotos.length > 0 ? (
+                          <img
+                            src={project.evidencePhotos[0].src}
+                            alt={project.evidencePhotos[0].caption}
+                            referrerPolicy="no-referrer"
+                            className={`w-full h-full ${
+                              project.evidencePhotos[0].isMap
+                                ? 'object-cover object-left-top bg-white'
+                                : 'object-cover'
+                            } group-hover:scale-[1.03] transition-transform duration-200`}
+                          />
+                        ) : (
+                          <ProjectVisual motif={project.visualMotif} compact />
                         )}
                       </div>
-                    )}
-                  </div>
 
-                  {prog.linkedProjectId && (
-                    <div className="pt-2 border-t border-slate-200/50 dark:border-white/10 flex items-center justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowOrgTab(false);
-                          onDomainChange('all');
-                          setActiveModalProjectId(prog.linkedProjectId!);
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] ios-nav-item text-xs font-semibold text-sky-700 dark:text-sky-400 cursor-pointer"
-                      >
-                        <span>
-                          {lang === 'en' ? 'Open full project detail' : 'Lihat detail lengkap proyek'}
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ) : filteredProjects.length === 0 ? (
-        <div className="ios-glass rounded-[20px] p-8 text-center">
-          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {t.projects.notFound}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedYear('all');
-              setSelectedAgency('all');
-              setSortBy('year-desc');
-              onDomainChange('all');
-            }}
-            className="mt-3 px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 neu-btn-primary rounded-[11px] cursor-pointer"
-          >
-            {t.projects.resetFilter}
-          </button>
-        </div>
-      ) : viewMode === 'grid' ? (
-        /* Balanced 2x2 Grid */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredProjects.map((project) => {
-            const isPulsed = pulsedItemId === project.id;
-            return (
-              <article
-                key={project.id}
-                id={`project-jump-${project.id}`}
-                onClick={() => setActiveModalProjectId(project.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveModalProjectId(project.id);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label={project.title}
-                className={`group ios-glass ios-glass-card rounded-[20px] overflow-hidden flex flex-col justify-between cursor-pointer scroll-mt-28 ${
-                  isPulsed ? 'ring-2 ring-sky-500/45' : ''
-                }`}
-              >
-              <div>
-                <div className="h-32 overflow-hidden relative bg-slate-100 dark:bg-[#0B121C]">
-                  {project.evidencePhotos && project.evidencePhotos.length > 0 ? (
-                    <img
-                      src={project.evidencePhotos[0].src}
-                      alt={project.evidencePhotos[0].caption}
-                      referrerPolicy="no-referrer"
-                      className={`w-full h-full ${
-                        project.evidencePhotos[0].isMap
-                          ? 'object-cover object-left-top bg-white'
-                          : 'object-cover'
-                      } group-hover:scale-[1.03] transition-transform duration-200`}
-                    />
-                  ) : (
-                    <ProjectVisual motif={project.visualMotif} compact />
-                  )}
-                </div>
+                      <div className="p-5">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span className="font-semibold text-sky-700 dark:text-sky-400 truncate">
+                            {project.role ? `${project.domainLabel} · ${project.role}` : project.domainLabel}
+                          </span>
+                          <span className="font-mono tabular-nums shrink-0">{project.year}</span>
+                        </div>
 
-                <div className="p-5">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-sky-700 dark:text-sky-400 truncate">
-                      {project.role ? `${project.domainLabel} · ${project.role}` : project.domainLabel}
-                    </span>
-                    <span className="font-mono tabular-nums shrink-0">{project.year}</span>
-                  </div>
+                        <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors mt-1.5 leading-snug line-clamp-2">
+                          {project.shortTitle}
+                        </h2>
 
-                  <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors mt-1.5 leading-snug line-clamp-2">
-                    {project.shortTitle}
-                  </h2>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
+                          {getProjectAgency(project)}
+                        </p>
 
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
-                    {getProjectAgency(project)}
-                  </p>
-
-                  {project.imageUrl && !failedImageUrls[project.id] ? (
-                    <div className="mt-2.5 flex items-start gap-3.5">
-                      <p className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
-                        {project.summary}
-                      </p>
-                      <div className="w-24 h-20 sm:w-28 sm:h-20 rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-[#0B121C] shrink-0 shadow-2xs">
-                        <img
-                          src={project.imageUrl}
-                          alt={project.title}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImageUrls((prev) => ({ ...prev, [project.id]: true }))
-                          }
-                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-200"
-                        />
+                        {project.imageUrl && !failedImageUrls[project.id] ? (
+                          <div className="mt-2.5 flex items-start gap-3.5">
+                            <p className="flex-1 min-w-0 text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                              {project.summary}
+                            </p>
+                            <div className="w-24 h-20 sm:w-28 sm:h-20 rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-800 bg-slate-100 dark:bg-[#0B121C] shrink-0 shadow-2xs">
+                              <img
+                                src={project.imageUrl}
+                                alt={project.title}
+                                referrerPolicy="no-referrer"
+                                onError={() =>
+                                  setFailedImageUrls((prev) => ({ ...prev, [project.id]: true }))
+                                }
+                                className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-200"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed line-clamp-2">
+                            {project.summary}
+                          </p>
+                        )}
                       </div>
                     </div>
-                  ) : (
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed line-clamp-2">
-                      {project.summary}
-                    </p>
-                  )}
-                </div>
-              </div>
 
-              <div className="px-5 pb-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-slate-500 dark:text-slate-400 truncate inline-flex items-center gap-1.5">
-                  {project.evidencePhotos && project.evidencePhotos.length > 0 ? (
-                    <>
-                      <Camera className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
-                      <span className="font-medium text-slate-700 dark:text-slate-300">
-                        {project.evidencePhotos.some((p) => p.isMap)
-                          ? t.projects.evidenceMapAndPhoto(project.evidencePhotos.length)
-                          : t.projects.evidencePhotosOnly(project.evidencePhotos.length)}
+                    <div className="px-5 pb-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-slate-500 dark:text-slate-400 truncate inline-flex items-center gap-1.5">
+                        {project.evidencePhotos && project.evidencePhotos.length > 0 ? (
+                          <>
+                            <Camera className="w-3 h-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {project.evidencePhotos.some((p) => p.isMap)
+                                ? t.projects.evidenceMapAndPhoto(project.evidencePhotos.length)
+                                : t.projects.evidencePhotosOnly(project.evidencePhotos.length)}
+                            </span>
+                          </>
+                        ) : (
+                          <span>{project.location}</span>
+                        )}
                       </span>
-                    </>
-                  ) : (
-                    <span>{project.location}</span>
-                  )}
-                </span>
-                <span className="inline-flex items-center gap-0.5 font-semibold text-slate-900 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0 transition-colors">
-                  <span>{t.projects.detail}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </article>
-            );
-          })}
-        </div>
-      ) : (
-        /* iOS Settings-Style Grouped Stacked List */
-        <div className="ios-glass rounded-[20px] p-2.5 space-y-1.5">
-          {filteredProjects.map((project, idx) => {
-            const isPulsed = pulsedItemId === project.id;
-            return (
-              <button
-                key={project.id}
-                id={`project-jump-${project.id}`}
-                type="button"
-                onClick={() => setActiveModalProjectId(project.id)}
-                className={`group w-full text-left px-4 py-3.5 rounded-[14px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer scroll-mt-28 ${
-                  isPulsed
-                    ? 'neu-tile ring-2 ring-sky-500/45'
-                    : 'ios-nav-item'
-                }`}
-              >
-                <div className="min-w-0 flex items-center gap-3.5">
-                  <span className="font-mono text-xs text-sky-700 dark:text-sky-400 font-semibold tabular-nums shrink-0">
-                    0{idx + 1}
-                  </span>
-                  {project.imageUrl && !failedImageUrls[project.id] && (
-                    <div className="w-16 h-12 rounded-[10px] overflow-hidden border border-white/70 dark:border-white/10 bg-white/70 dark:bg-slate-900 shrink-0">
-                      <img
-                        src={project.imageUrl}
-                        alt={project.title}
-                        referrerPolicy="no-referrer"
-                        onError={() =>
-                          setFailedImageUrls((prev) => ({ ...prev, [project.id]: true }))
-                        }
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-200"
-                      />
+                      <span className="inline-flex items-center gap-0.5 font-semibold text-slate-900 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400 shrink-0 transition-colors">
+                        <span>{t.projects.detail}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
                     </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="font-display text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors truncate">
-                      {project.title}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {[project.role, getProjectAgency(project), project.location]
-                        .filter(Boolean)
-                        .join(' · ')}{' '}
-                      · <span className="font-mono tabular-nums">{project.year}</span>
-                    </p>
-                    {project.imageUrl && !failedImageUrls[project.id] && (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
-                        {project.summary}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-900 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400 whitespace-nowrap shrink-0">
-                  <span>{t.projects.detail}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          /* iOS Settings-Style Grouped Stacked List with Framer Motion popLayout */
+          <motion.div
+            key="projects-list-view"
+            layout
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="ios-glass rounded-[20px] p-2.5 space-y-1.5 overflow-hidden"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {filteredProjects.map((project, idx) => {
+                const isPulsed = pulsedItemId === project.id;
+                return (
+                  <motion.button
+                    key={project.id}
+                    layout="position"
+                    id={`project-jump-${project.id}`}
+                    type="button"
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.01 }
+                        : {
+                            opacity: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+                            y: {
+                              duration: 0.26,
+                              delay: Math.min(idx * 0.035, 0.14),
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            scale: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                            layout: { type: 'spring', stiffness: 400, damping: 34 },
+                          }
+                    }
+                    onClick={() => setActiveModalProjectId(project.id)}
+                    className={`group w-full text-left px-4 py-3.5 rounded-[14px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer scroll-mt-28 ${
+                      isPulsed
+                        ? 'neu-tile ring-2 ring-sky-500/45'
+                        : 'ios-nav-item'
+                    }`}
+                  >
+                    <div className="min-w-0 flex items-center gap-3.5">
+                      <span className="font-mono text-xs text-sky-700 dark:text-sky-400 font-semibold tabular-nums shrink-0">
+                        0{idx + 1}
+                      </span>
+                      {project.imageUrl && !failedImageUrls[project.id] && (
+                        <div className="w-16 h-12 rounded-[10px] overflow-hidden border border-white/70 dark:border-white/10 bg-white/70 dark:bg-slate-900 shrink-0">
+                          <img
+                            src={project.imageUrl}
+                            alt={project.title}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImageUrls((prev) => ({ ...prev, [project.id]: true }))
+                            }
+                            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-200"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-display text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-50 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors truncate">
+                          {project.title}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {[project.role, getProjectAgency(project), project.location]
+                            .filter(Boolean)
+                            .join(' · ')}{' '}
+                          · <span className="font-mono tabular-nums">{project.year}</span>
+                        </p>
+                        {project.imageUrl && !failedImageUrls[project.id] && (
+                          <p className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                            {project.summary}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-900 dark:text-slate-200 group-hover:text-sky-700 dark:group-hover:text-sky-400 whitespace-nowrap shrink-0">
+                      <span>{t.projects.detail}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Interactive Project Lightbox Modal */}
       {activeModalProject && (

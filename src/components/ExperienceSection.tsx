@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownUp,
   ArrowUpRight,
@@ -34,6 +34,7 @@ export function ExperienceSection({
 }: ExperienceSectionProps) {
   const { lang, data, t } = useLanguage();
   const experiences = data.experiences;
+  const prefersReducedMotion = useReducedMotion();
 
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [focusedTaskIdx, setFocusedTaskIdx] = useState<number | null>(null);
@@ -171,31 +172,45 @@ export function ExperienceSection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="tablist"
-            aria-label={t.experience.title}
-            className="flex flex-wrap items-center gap-1 p-1 neu-well rounded-[12px]"
-          >
-            {domainFilters.map((tab) => {
-              const isSelected = activeDomain === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => onDomainChange(tab.id)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    isSelected
-                      ? 'neu-thumb text-slate-950 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <LayoutGroup id="experience-domain-tabs">
+            <div
+              role="tablist"
+              aria-label={t.experience.title}
+              className="flex flex-wrap items-center gap-1 p-1 neu-well rounded-[12px]"
+            >
+              {domainFilters.map((tab) => {
+                const isSelected = activeDomain === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => onDomainChange(tab.id)}
+                    className={`relative px-2.5 py-1 text-xs font-semibold rounded-[8px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isSelected
+                        ? 'text-slate-950 dark:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="experience-domain-pill"
+                        aria-hidden="true"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }
+                        }
+                        className="absolute inset-0 rounded-[8px] neu-thumb pointer-events-none"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           <Tooltip
             content={
@@ -224,88 +239,131 @@ export function ExperienceSection({
       {/* Side-by-Side Master-Detail */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left List of Interactive Experience Entry Cards (iOS Grouped List) */}
-        <div className="xl:col-span-5 ios-glass rounded-[20px] p-2.5 space-y-1.5">
-          {filteredExperiences.map((exp, index) => {
-            const isActive = exp.id === activeExperience.id;
-            return (
-              <button
-                key={exp.id}
-                type="button"
-                onClick={() => onSelectExperience(exp.id)}
-                className={`group relative w-full text-left px-3.5 py-3.5 rounded-[14px] cursor-pointer flex items-center justify-between gap-3 ${
-                  isActive
-                    ? 'neu-tile ring-1 ring-sky-500/45 dark:ring-sky-400/50'
-                    : 'ios-nav-item'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="transition-transform duration-200 group-hover:scale-105 shrink-0">
-                    <InstitutionLogo
-                      src={exp.logo.src}
-                      darkSrc={exp.logo.darkSrc}
-                      alt={`Logo ${exp.organization}`}
-                      size="sm"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <span
-                          className={isActive ? 'text-sky-700 dark:text-sky-400 font-semibold' : ''}
+        <LayoutGroup id="experience-list-items">
+          <motion.div
+            layout
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { type: 'spring', stiffness: 420, damping: 36 }
+            }
+            className="xl:col-span-5 ios-glass rounded-[20px] p-2.5 space-y-1.5 relative overflow-hidden"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {filteredExperiences.map((exp, index) => {
+                const isActive = exp.id === activeExperience.id;
+                return (
+                  <motion.button
+                    key={exp.id}
+                    layout="position"
+                    type="button"
+                    onClick={() => onSelectExperience(exp.id)}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.01 }
+                        : {
+                            opacity: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+                            y: {
+                              duration: 0.26,
+                              delay: Math.min(index * 0.035, 0.14),
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            scale: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                            layout: { type: 'spring', stiffness: 420, damping: 34 },
+                          }
+                    }
+                    className={`group relative w-full text-left px-3.5 py-3.5 rounded-[14px] cursor-pointer flex items-center justify-between gap-3 ${
+                      isActive
+                        ? 'neu-tile ring-1 ring-sky-500/45 dark:ring-sky-400/50'
+                        : 'ios-nav-item'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="experience-active-rail"
+                        aria-hidden="true"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 460, damping: 34 }
+                        }
+                        className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-gradient-to-b from-sky-500 to-cyan-400 dark:from-sky-400 dark:to-cyan-300 pointer-events-none"
+                      />
+                    )}
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="transition-transform duration-200 group-hover:scale-105 shrink-0">
+                        <InstitutionLogo
+                          src={exp.logo.src}
+                          darkSrc={exp.logo.darkSrc}
+                          alt={`Logo ${exp.organization}`}
+                          size="sm"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                            <span
+                              className={isActive ? 'text-sky-700 dark:text-sky-400 font-semibold' : ''}
+                            >
+                              0{index + 1}
+                            </span>
+                            <span aria-hidden="true">/</span>
+                            <span>{exp.period}</span>
+                          </span>
+
+                          {(exp.isCurrent ||
+                            (exp.documentationPhotos && exp.documentationPhotos.length > 0)) && (
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-sans font-semibold">
+                              {exp.isCurrent && (
+                                <span className="status-pill status-pill-emerald !py-0.5 !px-2 !text-[10px]">
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{t.experience.active}</span>
+                                </span>
+                              )}
+                              {exp.documentationPhotos && exp.documentationPhotos.length > 0 && (
+                                <span className="status-pill status-pill-sky !py-0.5 !px-2 !text-[10px]">
+                                  <Camera className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                                  <span>{t.experience.photoCount(exp.documentationPhotos.length)}</span>
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        <h2
+                          className={`font-display text-sm sm:text-[15px] font-bold mt-0.5 truncate transition-colors ${
+                            isActive
+                              ? 'text-slate-950 dark:text-white'
+                              : 'text-slate-800 dark:text-slate-100 group-hover:text-slate-950 dark:group-hover:text-white'
+                          }`}
                         >
-                          0{index + 1}
-                        </span>
-                        <span aria-hidden="true">/</span>
-                        <span>{exp.period}</span>
-                      </span>
-
-                      {(exp.isCurrent ||
-                        (exp.documentationPhotos && exp.documentationPhotos.length > 0)) && (
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-sans font-semibold">
-                          {exp.isCurrent && (
-                            <span className="status-pill status-pill-emerald !py-0.5 !px-2 !text-[10px]">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span>{t.experience.active}</span>
-                            </span>
-                          )}
-                          {exp.documentationPhotos && exp.documentationPhotos.length > 0 && (
-                            <span className="status-pill status-pill-sky !py-0.5 !px-2 !text-[10px]">
-                              <Camera className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                              <span>{t.experience.photoCount(exp.documentationPhotos.length)}</span>
-                            </span>
-                          )}
-                        </span>
-                      )}
+                          {exp.role}
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {exp.organization} · {exp.location}
+                        </p>
+                      </div>
                     </div>
-                    <h2
-                      className={`font-display text-sm sm:text-[15px] font-bold mt-0.5 truncate transition-colors ${
-                        isActive
-                          ? 'text-slate-950 dark:text-white'
-                          : 'text-slate-800 dark:text-slate-100 group-hover:text-slate-950 dark:group-hover:text-white'
-                      }`}
-                    >
-                      {exp.role}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {exp.organization} · {exp.location}
-                    </p>
-                  </div>
-                </div>
 
-                <ChevronRight
-                  className={`w-4 h-4 shrink-0 ${
-                    isActive
-                      ? 'text-slate-900 dark:text-sky-400 translate-x-0.5'
-                      : 'text-slate-400 dark:text-slate-600 group-hover:text-sky-700 dark:group-hover:text-sky-400'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                        isActive
+                          ? 'text-slate-900 dark:text-sky-400 translate-x-0.5'
+                          : 'text-slate-400 dark:text-slate-600 group-hover:text-sky-700 dark:group-hover:text-sky-400'
+                      }`}
+                    />
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+        </LayoutGroup>
 
         {/* Right Crisp Animated Detail Panel */}
         <div
@@ -319,17 +377,25 @@ export function ExperienceSection({
               className="h-full bg-slate-900 dark:bg-sky-400"
               initial={false}
               animate={{ width: `${progressPct}%` }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.01 }
+                  : { type: 'spring', stiffness: 320, damping: 32 }
+              }
             />
           </div>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${activeExperience.id}-${activeExperience.role}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.01 }
+                  : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+              }
               className="p-6 sm:p-7"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
