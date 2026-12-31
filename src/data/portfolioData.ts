@@ -239,8 +239,8 @@ export const PROFILE = {
   ],
 };
 
-export const HERO_PORTRAIT_URL = '/assets/aistudio/hero_portrait_nobg_v2.png';
-export const EDUCATION_PORTRAIT_URL = '/assets/aistudio/education_portrait_nobg.png';
+export const HERO_PORTRAIT_URL = '/assets/aistudio/hero_portrait_suit_20261231.svg';
+export const EDUCATION_PORTRAIT_URL = '/assets/aistudio/hero_portrait_nobg_v2.png';
 
 export const INSTITUTION_LOGOS = {
   ipb: {

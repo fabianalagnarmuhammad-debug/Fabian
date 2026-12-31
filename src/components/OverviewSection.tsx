@@ -421,7 +421,7 @@ export function OverviewSection({
                     {!heroImgFailed ? (
                       <motion.img
                         src={heroPortraitSrc}
-                        alt={`Foto wisuda ${profile.fullName}, ${profile.degree} — ${profile.university}`}
+                        alt={`Foto ${profile.fullName}, ${profile.degree} — ${profile.university}`}
                         referrerPolicy="no-referrer"
                         onError={() => setHeroImgFailed(true)}
                         initial={{ opacity: 0, y: 14 }}
